@@ -31,221 +31,159 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 
-/* ── 전체 배경 ── */
-.stApp {
-    background-color: #f5f0e8;
-    font-family: 'Inter', sans-serif;
+:root {
+    --c-bg: #ffffff;
+    --c-side: #fafafa;
+    --c-line: #e6e6e6;
+    --c-text: #1f1f1f;
+    --c-muted: #6f6f6f;
+    --c-hover: #efefef;
+    --c-active: #e8e8e8;
 }
-.block-container {
-    padding-top: 1.5rem;
-    max-width: 1100px !important;
+
+/* ── 기본 ── */
+.stApp { background: var(--c-bg); color: var(--c-text); }
+[data-testid="stMarkdownContainer"], .stApp button p, .stApp textarea, .stApp input, .stApp label {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Malgun Gothic', sans-serif !important;
 }
+header[data-testid="stHeader"] { background: transparent; pointer-events: none; }
+header[data-testid="stHeader"] [data-testid="stToolbar"] { pointer-events: none; }
+header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
+header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] * { pointer-events: auto; }
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"],
+[data-testid="stDecoration"] { display: none !important; }
+.block-container { max-width: 900px !important; padding-top: 1.2rem; padding-bottom: 7rem; }
+h1, h2, h3, h4 { color: var(--c-text) !important; }
+
+/* ── 상단 헤더 ── */
+.st-key-app_header {
+    border-bottom: 1px solid var(--c-line);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+}
+.app-brand { font-size: 1.2rem; font-weight: 700; color: #444; display: flex; align-items: center; gap: 8px; }
+.st-key-app_header [data-testid="stCaptionContainer"] { margin-top: -6px; }
+.st-key-app_header [data-testid="stPopover"] { display: flex; justify-content: flex-end; }
+.st-key-app_header [data-testid="stPopover"] button {
+    border: none !important; background: transparent !important; color: var(--c-muted) !important;
+}
+.st-key-app_header [data-testid="stPopover"] button:hover { background: var(--c-hover) !important; }
 
 /* ── 사이드바 ── */
-section[data-testid="stSidebar"] {
-    background-color: #ede8df !important;
-    border-right: 1px solid #d9d3c7;
-}
-/* 열렸을 때만 너비 지정 (접힘 동작 방해 방지) */
-section[data-testid="stSidebar"][aria-expanded="true"] {
-    width: 340px !important;
-    min-width: 340px !important;
-}
+section[data-testid="stSidebar"] { background: var(--c-side) !important; border-right: 1px solid var(--c-line); }
+section[data-testid="stSidebar"][aria-expanded="true"] { width: 280px !important; min-width: 280px !important; }
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.1rem; }
+section[data-testid="stSidebar"] hr { margin: 0.7rem 0; border-color: var(--c-line); }
+.sb-label { font-size: 0.8rem; color: var(--c-muted); padding: 4px 6px 2px; }
 
-/* 모든 사이드바 버튼: 흰 배경 + 테두리로 경계 명확하게 */
-section[data-testid="stSidebar"] .stButton > button {
-    background-color: #fdf9f4 !important;
-    border: 1.5px solid #ddd6cc !important;
-    color: #3d3529 !important;
-    text-align: left;
-    border-radius: 10px !important;
-    font-size: 0.88rem;
-    font-weight: 500 !important;
-    padding: 0.5rem 0.75rem;
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"],
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
     width: 100%;
-    transition: all 0.15s ease;
-}
-section[data-testid="stSidebar"] .stButton > button *,
-section[data-testid="stSidebar"] .stButton > button p {
-    color: #3d3529 !important;
-    font-weight: 500 !important;
-}
-section[data-testid="stSidebar"] .stButton > button:hover {
-    background-color: #f0e8de !important;
-    border-color: #c17f3e !important;
-    color: #2c2416 !important;
-}
-
-/* 로그아웃 버튼: 살짝 강조 */
-section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:first-of-type {
-    border-color: #b09070 !important;
-}
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3 {
-    color: #2c2416 !important;
-    font-size: 0.78rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase;
-}
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span {
-    color: #3d3529 !important;
-}
-
-/* ── 채팅 타이틀 ── */
-.chat-title {
-    font-family: 'Crimson Pro', Georgia, serif;
-    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-    font-weight: 600;
-    color: #2c2416;
-    margin-bottom: 0.5rem;
-    line-height: 2.0;
-    letter-spacing: -0.01em;
-}
-
-/* ── 사용자 메시지 (화면 오른쪽) ── */
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-    flex-direction: row-reverse !important;
-    margin-left: auto !important;
-    margin-right: 0 !important;
-    max-width: 78% !important;
-    background-color: #c17f3e !important;
-    border-radius: 20px 4px 20px 20px !important;
+    justify-content: flex-start;
+    padding: 5px 8px;
+    min-height: 34px;
+    border-radius: 8px;
+    color: var(--c-text) !important;
     border: none !important;
-    box-shadow: 0 2px 8px rgba(193,127,62,0.28) !important;
+    background: transparent;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) li,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) span,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) div {
-    color: #ffffff !important;
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"] > div,
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] > div { justify-content: flex-start; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"] p,
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] p {
+    font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
 }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"]:hover { background: var(--c-hover) !important; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] { background: var(--c-active) !important; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
+    width: 100%; justify-content: flex-start; background: #fff; border: 1px solid var(--c-line);
+    border-radius: 10px; min-height: 40px; color: var(--c-text);
+}
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover { border-color: #c8c8c8; background: #fff; }
+/* 최근 대화: 작은 글씨 + 삭제 아이콘은 은은하게 */
+[class*="st-key-chatrow_"] [data-testid="stHorizontalBlock"] { gap: 0; align-items: center; }
+[class*="st-key-chatrow_"] button p { font-size: 0.84rem !important; color: #444; }
+[class*="st-key-chatdel_"] button { opacity: 0.25; min-height: 30px !important; padding: 2px 6px !important; justify-content: center !important; }
+[class*="st-key-chatdel_"] button:hover { opacity: 1; }
+[class*="st-key-projkids_"] { padding-left: 16px; border-left: 1px solid var(--c-line); margin-left: 14px; }
+.st-key-sb_new_project button { min-height: 26px !important; padding: 0 6px !important; justify-content: center !important; }
 
-/* ── AI 메시지 (화면 왼쪽) ── */
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
-    margin-right: auto !important;
-    margin-left: 0 !important;
-    max-width: 85% !important;
-    background-color: #ffffff !important;
-    border-radius: 4px 20px 20px 20px !important;
-    border: 1px solid #e8e2d9 !important;
-    box-shadow: 0 2px 10px rgba(44,36,22,0.07) !important;
+/* ── 홈(빈 대화) ── */
+.st-key-hero_project { margin-top: 6vh; }
+.st-key-hero_project [data-testid="stCaptionContainer"] { text-align: center; }
+.hero-title { text-align: center; font-size: 1.45rem; font-weight: 700; margin-top: 2vh; color: var(--c-text); }
+.hero-sub { text-align: center; color: var(--c-muted); margin: 6px 0 18px; }
+.input-hint { text-align: center; color: var(--c-muted); font-size: 0.85rem; margin-top: 6px; }
+.st-key-quick_actions [data-testid="stHorizontalBlock"] { gap: 0.6rem; }
+.st-key-quick_actions button {
+    min-height: 64px; width: 100%;
+    justify-content: flex-start; align-items: flex-start;
+    border: 1px solid var(--c-line) !important; border-radius: 12px !important;
+    background: #fff !important; padding: 10px 14px !important; color: var(--c-text) !important;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) p,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) li,
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) span {
-    color: #3d3529 !important;
+.st-key-quick_actions button > div { width: 100%; justify-content: flex-start; }
+.st-key-quick_actions button span[data-has-shortcut] {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%;
 }
+.st-key-quick_actions button [data-testid="stIconMaterial"] { font-size: 1.15rem; }
+.st-key-quick_actions button p { font-size: 0.9rem; }
+.st-key-quick_actions button:hover { border-color: #bdbdbd !important; background: #fcfcfc !important; }
+.st-key-quick_actions button[data-testid="stBaseButton-primary"] { border: 1.5px solid #1f1f1f !important; }
+.st-key-quick_actions button[data-testid="stBaseButton-primary"] * { color: var(--c-text) !important; }
 
-/* ── 하단 채팅 바 컨테이너 ── */
-[data-testid="stBottom"] {
-    background: linear-gradient(to top, #f5f0e8 75%, rgba(245,240,232,0)) !important;
-    padding-top: 16px !important;
-    border-top: none !important;
+/* ── 입력창 ── */
+[data-testid="stChatInput"] {
+    border: 1px solid var(--c-line) !important; border-radius: 18px !important;
+    background: #fff !important; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
 }
-[data-testid="stBottom"] > div {
-    background: transparent !important;
+[data-testid="stChatInput"] textarea { background: transparent !important; color: var(--c-text) !important; }
+[data-testid="stChatInputSubmitButton"] { background: #1f1f1f !important; color: #fff !important; border-radius: 999px !important; }
+[data-testid="stBottom"] > div { background: #fff !important; }
+.st-key-tool_bar [data-testid="stHorizontalBlock"] { align-items: center; }
+.st-key-tool_bar button p { font-size: 0.82rem; }
+.st-key-tool_pills button[data-variant="pills"] {
+    border: 1px solid var(--c-line) !important; background: #fff !important; color: var(--c-muted) !important;
 }
+.st-key-tool_pills button[data-variant="pills"][data-selected="true"] {
+    border-color: #1f1f1f !important; background: #1f1f1f !important; color: #fff !important;
+}
+.st-key-tool_pills button[data-variant="pills"][data-selected="true"] * { color: #fff !important; }
 
-/* ── 채팅 입력창 ── */
-.stChatInput textarea {
-    background-color: #ffffff !important;
-    border: 1.5px solid #c9c2b6 !important;
-    border-radius: 16px !important;
-    color: #2c2416 !important;
-    font-size: 0.95rem !important;
-    box-shadow: 0 2px 8px rgba(44,36,22,0.06) !important;
+/* ── 메시지 ── */
+[data-testid="stChatMessage"] { background: transparent; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    flex-direction: row-reverse; margin-left: auto; max-width: 80%;
+    background: #f4f4f4; border-radius: 18px; padding: 0.6rem 1rem;
 }
-.stChatInput textarea:focus {
-    border-color: #c17f3e !important;
-    box-shadow: 0 0 0 3px rgba(193,127,62,0.12) !important;
-}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageAvatarUser"] { display: none; }
 
 /* ── 검색 결과 카드 ── */
 .result-card {
-    padding: 14px 16px;
-    border: 1px solid #ddd6cc;
-    border-radius: 14px;
-    background: #ffffff;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 10px rgba(44,36,22,0.05);
+    padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 12px;
+    background: #fff; margin-bottom: 10px;
 }
-.result-title {
-    font-weight: 600;
-    color: #2c2416;
-    margin-bottom: 6px;
-    font-size: 0.97rem;
-}
-.result-meta {
-    color: #6b5e4e;
-    font-size: 0.93rem;
-    line-height: 1.55;
-}
-.result-meta a {
-    color: #c17f3e;
-    text-decoration: none;
-}
+.result-title { font-weight: 600; color: var(--c-text); margin-bottom: 6px; font-size: 0.97rem; }
+.result-meta { color: #555; font-size: 0.93rem; line-height: 1.55; }
+.result-meta a { color: #2563eb; text-decoration: none; }
 .result-meta a:hover { text-decoration: underline; }
 
 /* ── 검색 요약 배지 ── */
-.search-summary {
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1px solid #ddd6cc;
-    background: #faf7f3;
-    margin-bottom: 12px;
-}
+.search-summary { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--c-line); background: #fafafa; margin-bottom: 12px; }
 .search-badge {
-    display: inline-block;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: #f0e8da;
-    color: #7a5c35;
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-right: 0.35rem;
-    margin-bottom: 0.35rem;
+    display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; background: #efefef;
+    color: #444; font-size: 0.8rem; font-weight: 600; margin-right: 0.35rem; margin-bottom: 0.35rem;
 }
 
 /* ── 이미지 카드 ── */
-.image-card {
-    border: 1px solid #ddd6cc;
-    border-radius: 18px;
-    overflow: hidden;
-    background: #ffffff;
-    box-shadow: 0 4px 16px rgba(44,36,22,0.07);
-    margin-bottom: 14px;
-}
+.image-card { border: 1px solid var(--c-line); border-radius: 14px; overflow: hidden; background: #fff; margin-bottom: 14px; }
 .image-card-meta { padding: 12px 14px 14px; }
-.image-card-title {
-    font-weight: 600;
-    color: #2c2416;
-    margin-bottom: 4px;
-    line-height: 1.4;
-}
-.image-card-sub {
-    color: #8a7560;
-    font-size: 0.88rem;
-    margin-bottom: 8px;
-}
+.image-card-title { font-weight: 600; color: var(--c-text); margin-bottom: 4px; line-height: 1.4; }
+.image-card-sub { color: var(--c-muted); font-size: 0.88rem; margin-bottom: 8px; }
 
 /* ── 미리보기 ── */
-.preview-wrap {
-    border: 1px solid #ddd6cc;
-    border-radius: 12px;
-    padding: 10px;
-    background: #faf7f3;
-    margin-top: 8px;
-}
-
-/* ── 공통 텍스트 ── */
-h1, h2, h3, h4 { color: #2c2416 !important; }
-p, li { color: #3d3529; }
+.preview-wrap { border: 1px solid var(--c-line); border-radius: 12px; padding: 10px; background: #fafafa; margin-top: 8px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -290,10 +228,19 @@ def get_chats_col():
 def get_rag_col():
     return get_db()["rag_chunks"]
 
+def get_projects_col():
+    return get_db()["projects"]
+
+def get_user_settings_col():
+    return get_db()["user_settings"]
+
 def init_mongo():
     try:
         get_chats_col().create_index([("username", 1), ("chat_id", 1)], unique=True)
         get_chats_col().create_index([("username", 1), ("updated_at", -1)])
+        get_chats_col().create_index([("username", 1), ("project_id", 1), ("updated_at", -1)])
+        get_projects_col().create_index([("username", 1), ("project_id", 1)], unique=True)
+        get_user_settings_col().create_index([("username", 1)], unique=True)
     except Exception as e:
         st.warning(f"MongoDB 인덱스 생성 경고: {e}")
 
@@ -980,30 +927,214 @@ def should_prioritize_code_preview(query: str, files) -> bool:
 
     return has_code_intent and has_image_attachment
 
-def render_preview_panel(preview_html: str, preview_blocks: dict, key_prefix: str):
-    st.subheader("🖥 HTML/CSS 미리보기")
+DESIGN_PREVIEW_INSTRUCTION = """
+[출력 지시 — 시안 보여주기 모드]
+사용자는 코드를 읽으려는 게 아니라 화면 시안을 '보려는' 것이다. 앱이 HTML을 브라우저 미리보기로 렌더한다.
+- CSS/JS를 모두 포함한 완성된 HTML 문서 하나를 ```html 코드블록 하나로만 제공한다.
+- 코드 설명, 사용 방법, 코드 복사 안내는 쓰지 않는다.
+- 코드블록 밖에는 시안의 구성과 디자인 의도를 2~4줄로만 요약한다.
+- 파일을 만들었다거나 다운로드할 수 있다고 말하지 않는다.
+"""
 
-    if preview_blocks.get("html"):
-        st.markdown("**HTML**")
-        st.code(preview_blocks["html"], language="html")
+def strip_code_blocks_for_display(text: str) -> str:
+    """시안 모드에서 채팅에 코드 대신 안내문을 보여주기 위해 코드블록을 제거."""
+    if not text:
+        return ""
+    shown = re.sub(r"```[\w-]*\s*.*?```", "", text, flags=re.DOTALL)
+    if "```" in shown:  # 스트리밍 중 아직 닫히지 않은 코드블록
+        shown = shown[:shown.index("```")] + "\n\n_🛠 시안을 그리는 중..._"
+    shown = re.sub(r"\n{3,}", "\n\n", shown).strip()
+    return shown or "시안을 미리보기로 띄웠어요."
 
-    if preview_blocks.get("css"):
-        st.markdown("**CSS**")
-        st.code(preview_blocks["css"], language="css")
+def find_latest_design_html(messages: list):
+    """대화에서 가장 최근 시안 HTML을 찾는다 (저장된 preview_html 우선, 없으면 코드블록에서 생성)."""
+    for msg in reversed(messages or []):
+        if msg.get("role") != "assistant":
+            continue
+        if msg.get("preview_html"):
+            return msg["preview_html"]
+        content = str(msg.get("content", ""))
+        if "```html" in content.lower():
+            html_doc, _ = build_preview_html_from_response(content)
+            if html_doc:
+                return html_doc
+    return None
 
-    if preview_blocks.get("js"):
-        st.markdown("**JavaScript**")
-        st.code(preview_blocks["js"], language="javascript")
+def message_content_for_model(msg: dict) -> str:
+    """모델에 보낼 히스토리 내용. 시안 메시지는 화면에서 숨긴 HTML을 다시 붙여 수정 요청에 대응."""
+    content = msg.get("content", "")
+    if msg.get("preview_html") and isinstance(content, str):
+        content += f"\n\n[이 답변에서 보여준 시안 HTML]\n```html\n{msg['preview_html']}\n```"
+    return content
 
-    st.download_button(
-        label="📥 코드 다운로드 (.html)",
-        data=preview_html,
-        file_name="preview.html",
-        mime="text/html",
-        key=f"{key_prefix}_download_html"
+def html_to_pdf_bytes(html_doc: str) -> tuple:
+    """HTML을 실제 PDF 파일 바이트로 변환. (pdf_bytes | None, 실패 사유) 반환.
+    설치된 엔진(weasyprint → playwright)을 순서대로 시도한다."""
+    errors = []
+
+    def _valid(data):
+        return isinstance(data, (bytes, bytearray)) and len(data) > 100 and bytes(data[:5]) == b"%PDF-"
+
+    try:
+        from weasyprint import HTML as WeasyHTML
+        pdf = WeasyHTML(string=html_doc).write_pdf()
+        if _valid(pdf):
+            return bytes(pdf), ""
+        errors.append("weasyprint: 유효한 PDF가 생성되지 않음")
+    except ImportError:
+        errors.append("weasyprint 미설치")
+    except Exception as e:
+        errors.append(f"weasyprint 오류: {e}")
+
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page()
+                page.set_content(html_doc, wait_until="networkidle", timeout=15000)
+                pdf = page.pdf(format="A4", print_background=True)
+            finally:
+                browser.close()
+        if _valid(pdf):
+            return bytes(pdf), ""
+        errors.append("playwright: 유효한 PDF가 생성되지 않음")
+    except ImportError:
+        errors.append("playwright 미설치")
+    except Exception as e:
+        errors.append(f"playwright 오류: {e}")
+
+    return None, " / ".join(errors)
+
+def _design_signature(html_doc: str) -> str:
+    return hashlib.sha1(html_doc.encode("utf-8")).hexdigest()
+
+def build_preview_pdf(html_doc: str):
+    """PDF 생성 결과를 세션에 저장 (버튼 on_click 콜백으로도 사용)."""
+    pdf, error = html_to_pdf_bytes(html_doc)
+    st.session_state.preview_pdf = {"sig": _design_signature(html_doc), "bytes": pdf, "error": error}
+
+def show_design_preview(html_doc: str):
+    """이전 대화의 시안을 다시 띄우는 콜백."""
+    st.session_state.last_preview_html = html_doc
+    st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
+    st.session_state.last_preview_mode = "preview"
+
+def render_browser_preview(html_doc: str, height: int = 720):
+    """실제 브라우저처럼 렌더되는 미리보기 (데스크톱/모바일 폭 전환, 새 탭 열기, 인쇄)."""
+    payload = json.dumps(html_doc).replace("</", "<\\/")
+    components.html(
+        f"""
+<style>
+  body {{ margin:0; font-family: Inter, -apple-system, 'Malgun Gothic', sans-serif; }}
+  .bar {{ display:flex; gap:6px; align-items:center; padding:8px 10px; background:#f3efe8;
+          border:1px solid #ddd6cc; border-bottom:none; border-radius:10px 10px 0 0; }}
+  .bar button {{ border:1px solid #cfc6b8; background:#fff; border-radius:6px; padding:4px 10px;
+                 font-size:13px; cursor:pointer; }}
+  .bar button.on {{ background:#5b4636; color:#fff; border-color:#5b4636; }}
+  .bar .sp {{ flex:1; }}
+  .stage {{ height:{height}px; background:#e9e4dc; border:1px solid #ddd6cc; border-radius:0 0 10px 10px;
+            display:flex; justify-content:center; overflow:auto; }}
+  iframe {{ width:100%; height:100%; border:0; background:#fff; transition:width .2s; }}
+</style>
+<div class="bar">
+  <button id="bd" class="on" onclick="setW('100%', this)">🖥 데스크톱</button>
+  <button id="bt" onclick="setW('768px', this)">📟 태블릿</button>
+  <button id="bm" onclick="setW('390px', this)">📱 모바일</button>
+  <span class="sp"></span>
+  <button onclick="openTab()">↗ 새 탭에서 열기</button>
+  <button onclick="printIt()">🖨 인쇄</button>
+</div>
+<div class="stage"><iframe id="pv" title="시안 미리보기"></iframe></div>
+<script>
+  const DOC = {payload};
+  const f = document.getElementById('pv');
+  f.srcdoc = DOC;
+  function setW(w, btn) {{
+    f.style.width = w;
+    document.querySelectorAll('.bar button.on').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+  }}
+  function openTab() {{
+    const url = URL.createObjectURL(new Blob([DOC], {{type: 'text/html'}}));
+    const w = window.open(url, '_blank');
+    if (!w) alert('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.');
+  }}
+  function printIt() {{
+    try {{ f.contentWindow.focus(); f.contentWindow.print(); }} catch (e) {{ openTab(); }}
+  }}
+</script>
+""",
+        height=height + 52,
+        scrolling=False,
     )
 
-    components.html(preview_html, height=700, scrolling=True)
+def _render_code_blocks(preview_html: str, preview_blocks: dict):
+    shown = False
+    for lang, label in (("html", "HTML"), ("css", "CSS"), ("js", "JavaScript")):
+        code = (preview_blocks or {}).get(lang, "").strip()
+        if code:
+            st.markdown(f"**{label}**")
+            st.code(code, language="javascript" if lang == "js" else lang)
+            shown = True
+    if not shown:
+        st.code(preview_html, language="html")
+
+def _render_pdf_section(preview_html: str, key_prefix: str):
+    """PDF 다운로드 버튼은 실제 PDF 파일이 만들어진 경우에만 표시한다."""
+    state = st.session_state.get("preview_pdf")
+    if state and state.get("sig") == _design_signature(preview_html):
+        if state.get("bytes"):
+            st.download_button(
+                label="📄 PDF 다운로드",
+                data=state["bytes"],
+                file_name="design_preview.pdf",
+                mime="application/pdf",
+                key=f"{key_prefix}_download_pdf",
+                use_container_width=True,
+            )
+        else:
+            st.warning(
+                "PDF 파일을 만들지 못했습니다. 미리보기의 🖨 인쇄 → 'PDF로 저장'을 이용해 주세요.\n\n"
+                f"사유: {state.get('error') or '알 수 없음'}"
+            )
+        return
+
+    st.button(
+        "📄 PDF 파일 만들기",
+        key=f"{key_prefix}_make_pdf",
+        on_click=build_preview_pdf,
+        args=(preview_html,),
+        use_container_width=True,
+    )
+
+def render_preview_panel(preview_html: str, preview_blocks: dict, key_prefix: str, mode: str = "code"):
+    """mode="preview": 시안 보여주기 (브라우저 미리보기 중심, 코드는 접어둠)
+       mode="code"   : 코드 제공 (코드는 답변 본문에 있고, 미리보기는 접어둠)"""
+    if mode == "preview":
+        st.subheader("🖥 시안 미리보기")
+        render_browser_preview(preview_html)
+    else:
+        st.subheader("💻 코드 결과")
+        with st.expander("🖥 브라우저 미리보기", expanded=False):
+            render_browser_preview(preview_html, height=600)
+
+    col_html, col_pdf = st.columns(2)
+    with col_html:
+        st.download_button(
+            label="📥 HTML 파일 다운로드",
+            data=preview_html,
+            file_name="preview.html",
+            mime="text/html",
+            key=f"{key_prefix}_download_html",
+            use_container_width=True,
+        )
+    with col_pdf:
+        _render_pdf_section(preview_html, key_prefix)
+
+    if mode == "preview":
+        with st.expander("코드 보기", expanded=False):
+            _render_code_blocks(preview_html, preview_blocks)
 
 # ---------------------------------
 # 검색 유틸
@@ -1178,6 +1309,18 @@ ROUTER_SYSTEM_PROMPT = """\
 
 [image_prompt] intent가 image_generation일 때, 생성할 이미지를 구체적으로 묘사한 프롬프트("만들어줘" 같은 요청 표현 제거). 아니면 "".
 [image_mode] image_generation일 때: 카페 메뉴판이면 "cafe_menu", 카페/음료 홍보 포스터면 "cafe_poster", 그 외 "general". 아니면 "general".
+
+[design_output] 웹/앱 화면(HTML/CSS/JS) 관련 요청의 출력 방식. '코드 제공'과 '시안 보여주기'를 구분한다.
+- "code": 코드 자체를 원함. 예) "HTML 코드 줘", "마크업 짜줘", "소스 보여줘", "CSS 코드로 줘", "코드 복사할래".
+- "preview": 화면을 눈으로 보고 싶어 함. 예) "시안 보여줘", "화면 보여줘", "미리보기", "어떻게 보이는지 보여줘",
+  "랜딩페이지 시안 만들어줘", "버튼 파랗게 바꿔서 보여줘".
+- "none": 웹 화면/코드와 무관.
+- 웹/앱 화면 시안은 intent를 image_generation이 아니라 "chat"으로 둔다. (포스터·로고·일러스트 같은 그림은 image_generation)
+
+[reuse_last_design] design_output이 "preview"이고, 수정·새 작성 요청 없이 이미 만든 시안을 다시 보여 달라는 경우만 true.
+  예) "시안 보여줘", "아까 그 화면 보여줘", "미리보기 띄워줘" → true / "색 바꿔서 보여줘", "새로 만들어 보여줘" → false
+
+[wants_pdf] 결과를 PDF 파일로 받고 싶다고 하면 true.
 """
 
 ROUTER_SCHEMA = {
@@ -1194,11 +1337,14 @@ ROUTER_SCHEMA = {
         "image_search_query": {"type": "string"},
         "image_prompt": {"type": "string"},
         "image_mode": {"type": "string", "enum": ["general", "cafe_menu", "cafe_poster"]},
+        "design_output": {"type": "string", "enum": ["none", "code", "preview"]},
+        "reuse_last_design": {"type": "boolean"},
+        "wants_pdf": {"type": "boolean"},
     },
     "required": [
         "intent", "needs_search", "use_local", "use_naver_news", "use_naver_web",
         "use_openai_web", "wants_images", "search_query", "image_search_query",
-        "image_prompt", "image_mode",
+        "image_prompt", "image_mode", "design_output", "reuse_last_design", "wants_pdf",
     ],
     "additionalProperties": False,
 }
@@ -1229,10 +1375,25 @@ def _format_router_history(history: list) -> str:
             lines.append(f"{msg.get('role', 'user')}: {content}")
     return "\n".join(lines)
 
+def _keyword_design_output(query: str) -> tuple[str, bool]:
+    """키워드 기반 (design_output, reuse_last_design) 추정 — 라우터 폴백용."""
+    q = str(query).lower()
+    code_kw = ["코드", "html", "css", "javascript", "마크업", "소스", "퍼블리싱"]
+    preview_kw = ["시안", "미리보기", "화면 보여", "보여줘", "보여 줘"]
+    change_kw = ["바꿔", "수정", "변경", "만들어", "추가", "새로", "다시 만들"]
+    if any(k in q for k in preview_kw) and not any(k in q for k in ["코드", "소스"]):
+        return "preview", not any(k in q for k in change_kw)
+    if any(k in q for k in code_kw):
+        return "code", False
+    return "none", False
+
 def _keyword_route(query: str) -> dict:
     """LLM 라우터 실패 시 사용하는 기존 키워드 기반 분류."""
     plan = build_search_plan(query)
+    design_output, reuse_last_design = _keyword_design_output(query)
     is_image_gen = is_image_generation_request(query)
+    if design_output != "none" and not any(k in query for k in ["포스터", "로고", "일러스트", "그림", "캐릭터"]):
+        is_image_gen = False
     return {
         "intent": "image_generation" if is_image_gen else "chat",
         "needs_search": should_search_web(query),
@@ -1245,6 +1406,9 @@ def _keyword_route(query: str) -> dict:
         "image_search_query": make_image_search_query(query),
         "image_prompt": get_image_generation_prompt(query) if is_image_gen else "",
         "image_mode": detect_image_generation_mode(query),
+        "design_output": design_output,
+        "reuse_last_design": reuse_last_design,
+        "wants_pdf": "pdf" in query.lower(),
         "source": "keyword",
     }
 
@@ -1284,6 +1448,8 @@ def route_request(query: str, history: list = None, has_image_attachment: bool =
     route["search_query"] = (route.get("search_query") or "").strip() or query
     route["image_search_query"] = (route.get("image_search_query") or "").strip() or route["search_query"]
     route["image_prompt"] = (route.get("image_prompt") or "").strip() or query
+    if route.get("design_output") != "preview":
+        route["reuse_last_design"] = False
     return route
 
 def build_search_plan_from_route(route: dict, force_search: bool = False) -> dict:
@@ -1749,16 +1915,17 @@ def get_default_runtime_state():
 # ---------------------------------
 # 대화 저장 함수 (MongoDB)
 # ---------------------------------
+ALL_PROJECTS = "__all__"
+
 def get_default_chat_data():
     return {
         "title": "새 대화",
         "agent_role": "",
-        "messages": [
-            {"role": "assistant", "content": "안녕하세요! 무엇을 도와드릴까요?"}
-        ]
+        "project_id": None,
+        "messages": [],
     }
 
-def create_new_chat():
+def create_new_chat(project_id: str = None):
     chat_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     username = st.session_state.get("username", "guest")
     data = get_default_chat_data()
@@ -1766,6 +1933,7 @@ def create_new_chat():
     get_chats_col().insert_one({
         "username": username,
         "chat_id": chat_id,
+        "project_id": project_id,
         "title": data["title"],
         "agent_role": data["agent_role"],
         "messages": data["messages"],
@@ -1775,32 +1943,34 @@ def create_new_chat():
     return chat_id
 
 def load_chat(chat_id: str):
+    if not chat_id:
+        return get_default_chat_data()
+
     username = st.session_state.get("username", "guest")
     doc = get_chats_col().find_one(
         {"username": username, "chat_id": chat_id},
-        {"_id": 0, "title": 1, "agent_role": 1, "messages": 1}
+        {"_id": 0, "title": 1, "agent_role": 1, "messages": 1, "project_id": 1}
     )
 
     if doc:
         return {
             "title": doc.get("title", "새 대화"),
             "agent_role": doc.get("agent_role", ""),
-            "messages": doc.get("messages", get_default_chat_data()["messages"])
+            "project_id": doc.get("project_id"),
+            "messages": doc.get("messages", []),
         }
 
     return get_default_chat_data()
 
-def append_message(chat_id: str, role: str, content: str):
+def append_message(chat_id: str, role: str, content: str, extra: dict = None):
     username = st.session_state.get("username", "guest")
+    message_doc = {"role": role, "content": content, **(extra or {})}
 
     get_chats_col().update_one(
         {"username": username, "chat_id": chat_id},
         {
             "$push": {
-                "messages": {
-                    "role": role,
-                    "content": content
-                }
+                "messages": message_doc
             },
             "$set": {
                 "updated_at": datetime.utcnow()
@@ -1838,29 +2008,104 @@ def update_chat_agent_role(chat_id: str, agent_role: str):
         }
     )
 
-def list_chats():
+def list_chats(project_id=ALL_PROJECTS, limit: int = 0):
+    """대화 목록. project_id=None 이면 프로젝트 밖 대화만, ALL_PROJECTS 면 전체."""
     username = st.session_state.get("username", "guest")
+    query = {"username": username}
+    if project_id != ALL_PROJECTS:
+        query["project_id"] = project_id  # None 은 필드가 없는 기존 대화도 포함
 
-    docs = list(
+    cursor = (
         get_chats_col()
-        .find(
-            {"username": username},
-            {"_id": 0, "chat_id": 1, "title": 1, "updated_at": 1}
-        )
+        .find(query, {"_id": 0, "chat_id": 1, "title": 1, "updated_at": 1, "project_id": 1})
         .sort("updated_at", -1)
     )
+    if limit:
+        cursor = cursor.limit(limit)
 
-    result = []
-    for doc in docs:
-        result.append({
-            "id": doc["chat_id"],
-            "title": doc.get("title", "제목 없음")
-        })
-    return result
+    return [
+        {"id": doc["chat_id"], "title": doc.get("title", "제목 없음"), "project_id": doc.get("project_id")}
+        for doc in cursor
+    ]
 
 def delete_chat(chat_id: str):
     username = st.session_state.get("username", "guest")
     get_chats_col().delete_one({"username": username, "chat_id": chat_id})
+
+# ---------------------------------
+# 프로젝트 / 메모리 (MongoDB)
+# ---------------------------------
+def list_projects() -> list:
+    username = st.session_state.get("username", "guest")
+    docs = get_projects_col().find({"username": username}, {"_id": 0}).sort("created_at", 1)
+    return [
+        {"id": d["project_id"], "name": d.get("name", "프로젝트"), "instructions": d.get("instructions", "")}
+        for d in docs
+    ]
+
+def get_project(project_id: str):
+    if not project_id:
+        return None
+    username = st.session_state.get("username", "guest")
+    d = get_projects_col().find_one({"username": username, "project_id": project_id}, {"_id": 0})
+    if not d:
+        return None
+    return {"id": d["project_id"], "name": d.get("name", "프로젝트"), "instructions": d.get("instructions", "")}
+
+def create_project(name: str, instructions: str = "") -> str:
+    username = st.session_state.get("username", "guest")
+    project_id = "p_" + datetime.now().strftime("%Y%m%d%H%M%S%f")
+    get_projects_col().insert_one({
+        "username": username,
+        "project_id": project_id,
+        "name": name.strip()[:40],
+        "instructions": instructions.strip(),
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow(),
+    })
+    return project_id
+
+def update_project(project_id: str, name: str, instructions: str):
+    username = st.session_state.get("username", "guest")
+    get_projects_col().update_one(
+        {"username": username, "project_id": project_id},
+        {"$set": {"name": name.strip()[:40], "instructions": instructions.strip(), "updated_at": datetime.utcnow()}},
+    )
+
+def delete_project(project_id: str):
+    """프로젝트 삭제. 소속 대화는 지우지 않고 '최근 대화'로 옮긴다."""
+    username = st.session_state.get("username", "guest")
+    get_chats_col().update_many(
+        {"username": username, "project_id": project_id},
+        {"$set": {"project_id": None}},
+    )
+    get_projects_col().delete_one({"username": username, "project_id": project_id})
+
+def get_user_memory() -> str:
+    username = st.session_state.get("username", "guest")
+    doc = get_user_settings_col().find_one({"username": username}, {"_id": 0, "memory": 1})
+    return (doc or {}).get("memory", "")
+
+def set_user_memory(text: str):
+    username = st.session_state.get("username", "guest")
+    get_user_settings_col().update_one(
+        {"username": username},
+        {"$set": {"memory": text.strip(), "updated_at": datetime.utcnow()}},
+        upsert=True,
+    )
+
+def get_usage_stats() -> dict:
+    username = st.session_state.get("username", "guest")
+    rows = list(get_chats_col().aggregate([
+        {"$match": {"username": username}},
+        {"$project": {"project_id": 1, "n": {"$size": {"$ifNull": ["$messages", []]}}}},
+        {"$group": {"_id": "$project_id", "chats": {"$sum": 1}, "messages": {"$sum": "$n"}}},
+    ]))
+    return {
+        "chats": sum(r["chats"] for r in rows),
+        "messages": sum(r["messages"] for r in rows),
+        "by_project": rows,
+    }
 
 def search_chats(keyword: str):
     """키워드로 대화 제목 및 메시지 내용을 검색한다."""
@@ -1914,14 +2159,12 @@ def make_title_from_messages(messages):
     return "새 대화"
 
 def get_chat_avatar(role: str):
-    if role == "user":
-        return "🧸"
-    return "🐰"
+    return None  # Streamlit 기본 아바타 (사용자/AI 말풍선 스타일 구분에 사용)
 
 # ---------------------------------
 # 프롬프트
 # ---------------------------------
-def build_system_prompt(answer_length: str, agent_role: str = "") -> str:
+def build_system_prompt(answer_length: str, agent_role: str = "", extra_context: str = "") -> str:
     if answer_length == "짧게":
         length_rule = "답변은 핵심만 5~7문장으로 간단히 설명한다."
     elif answer_length == "보통":
@@ -1961,9 +2204,14 @@ def build_system_prompt(answer_length: str, agent_role: str = "") -> str:
 - CSS가 있으면 별도 ```css``` 블록으로 준다.
 - 필요한 경우 간단한 JS도 ```javascript``` 블록으로 준다.
 
+파일과 다운로드:
+- PDF, 엑셀, 이미지 등 파일을 만들었다거나 다운로드 링크/버튼이 있다고 말하지 않는다.
+- 다운로드 버튼은 앱이 실제 파일을 만든 경우에만 화면에 따로 표시된다.
+
 웹검색 결과가 함께 제공된 경우, 그 결과를 참고해서 답변하되 검색 결과에 없는 내용을 지어내지 않는다.
 관련 이미지 검색 결과가 함께 제공된 경우, 시각적으로 참고할 수 있다고만 생각하고 사실관계는 텍스트 검색 결과를 우선한다.
 {role_instruction}
+{extra_context}
 
 {length_rule}
 """
@@ -1997,6 +2245,9 @@ if "last_result_df" not in st.session_state:
 
 if "last_preview_html" not in st.session_state:
     st.session_state.last_preview_html = None
+
+if "last_preview_mode" not in st.session_state:
+    st.session_state.last_preview_mode = "code"
 
 if "last_preview_blocks" not in st.session_state:
     st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
@@ -2033,6 +2284,27 @@ if "is_generating" not in st.session_state:
 
 if "stop_generation" not in st.session_state:
     st.session_state.stop_generation = False
+
+if "current_project_id" not in st.session_state:
+    st.session_state.current_project_id = None
+
+if "quick_mode" not in st.session_state:
+    st.session_state.quick_mode = None
+
+if "pending_submission" not in st.session_state:
+    st.session_state.pending_submission = None
+
+if "deep_think" not in st.session_state:
+    st.session_state.deep_think = False
+
+if "tool_pills" not in st.session_state:
+    st.session_state.tool_pills = [
+        key for key, on in (
+            ("web", st.session_state.use_web_search),
+            ("think", st.session_state.deep_think),
+            ("rag", st.session_state.rag_enabled),
+        ) if on
+    ]
 
 if "last_paste_signature" not in st.session_state:
     st.session_state.last_paste_signature = ""
@@ -2216,248 +2488,260 @@ if not st.session_state.logged_in:
 
     st.stop()
 
-st.markdown('<div class="chat-title">🤖 Hazel</div>', unsafe_allow_html=True)
+# ---------------------------------
+# 화면 구성 상수
+# ---------------------------------
+APP_NAME = "CUSTOM AI"
+BRAND_ICON_SVG = (
+    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' "
+    "stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='7' width='18' height='13' rx='3'/>"
+    "<path d='M12 7V4'/><circle cx='12' cy='3' r='1'/><path d='M9 13v1'/><path d='M15 13v1'/></svg>"
+)
+
+MODEL_LABELS = {
+    "gpt-4o-mini":   "GPT-4o mini",
+    "gpt-4.1-mini":  "GPT-4.1 mini",
+    "gpt-4.1":       "GPT-4.1",
+    "gpt-5.4":       "GPT-5.4",
+    "gpt-6.2-sol":   "GPT-6.2 Sol ✨ 최신 (균형)",
+    "gpt-6.2-astra": "GPT-6.2 Astra ✨ 최신 (최고 성능)",
+    "o4-mini":       "o4-mini 🧠 추론",
+    "o3":            "o3 🧠 추론 (고성능)",
+}
+MODEL_OPTIONS = list(MODEL_LABELS)
+MODEL_SHORT_LABELS = {
+    "gpt-4o-mini": "GPT-4o mini", "gpt-4.1-mini": "GPT-4.1 mini", "gpt-4.1": "GPT-4.1",
+    "gpt-5.4": "GPT-5.4", "gpt-6.2-sol": "GPT-6.2 Sol", "gpt-6.2-astra": "GPT-6.2 Astra",
+    "o4-mini": "o4-mini", "o3": "o3",
+}
+# '깊게 생각'을 켰는데 현재 모델이 추론 강도를 지원하지 않으면 이 모델로 답한다
+DEEP_THINK_FALLBACK_MODEL = "gpt-6.2-sol"
+
+QUICK_ACTIONS = {
+    "doc": {
+        "label": "문서 작성", "icon": ":material/description:",
+        "placeholder": "어떤 문서를 작성할까요? (예: ERP 고도화 기획서 초안)",
+        "instruction": "[작업 모드: 문서 작성]\n- 업무 문서(보고서·기획서·공지·메일) 형식으로 작성한다.\n- 제목, 개요, 본문(소제목), 결론/요청사항 순으로 구조화한다.\n- 바로 붙여 쓸 수 있게 완성된 문장으로 쓴다.",
+    },
+    "data": {
+        "label": "데이터 분석", "icon": ":material/bar_chart:",
+        "placeholder": "엑셀/CSV를 + 로 첨부하고 궁금한 점을 적어 주세요",
+        "instruction": "[작업 모드: 데이터 분석]\n- 첨부 데이터의 구조(행/열, 주요 컬럼)를 먼저 요약한다.\n- 핵심 수치, 추세, 이상치, 인사이트를 정리하고 근거 수치를 함께 쓴다.\n- 집계 결과는 표(JSON 배열 또는 마크다운 표)로 제공한다.",
+    },
+    "research": {
+        "label": "딥리서치", "icon": ":material/language:",
+        "placeholder": "조사할 주제를 입력하세요 (웹 검색 + 깊은 추론)",
+        "instruction": "[작업 모드: 딥리서치]\n- 제공된 검색 결과를 교차 검증해 종합한다.\n- 요약 → 상세 분석 → 시사점 → 출처 순으로 정리한다.\n- 출처가 불분명하거나 상충하는 내용은 그렇다고 밝힌다.",
+    },
+    "image": {
+        "label": "이미지 생성", "icon": ":material/image:",
+        "placeholder": "만들고 싶은 이미지를 설명해 주세요",
+        "instruction": "",
+    },
+    "minutes": {
+        "label": "회의록 작성", "icon": ":material/mic:",
+        "placeholder": "회의 메모나 녹취 텍스트를 붙여넣거나 첨부해 주세요",
+        "instruction": "[작업 모드: 회의록 작성]\n- 회의 개요(일시·참석자·목적), 안건별 논의 내용, 결정 사항, 액션 아이템 순으로 정리한다.\n- 액션 아이템은 표(담당자 | 할 일 | 기한)로 정리한다.\n- 원문에 없는 내용은 만들지 않고, 빠진 정보는 '미정'으로 둔다.",
+    },
+    "code": {
+        "label": "코드 작성", "icon": ":material/code:",
+        "placeholder": "어떤 코드를 작성할까요?",
+        "instruction": "[작업 모드: 코드 작성]\n- 동작하는 완성 코드를 언어가 표시된 코드블록으로 제공한다.\n- 핵심 설명은 짧게, 실행 방법과 주의점을 함께 쓴다.",
+    },
+}
+
+TOOL_OPTIONS = {
+    "web": ":material/language: 웹 검색",
+    "think": ":material/psychology: 깊게 생각",
+    "rag": ":material/library_books: 문서 참고",
+}
 
 # ---------------------------------
-# 로그인 후 현재 대화 초기화
+# 화면 상태 전환
 # ---------------------------------
-if "current_chat_id" not in st.session_state:
-    chats = list_chats()
-    if chats:
-        st.session_state.current_chat_id = chats[0]["id"]
-    else:
-        st.session_state.current_chat_id = create_new_chat()
+def reset_chat_view_state():
+    st.session_state.uploaded_files_cache = []
+    st.session_state.last_result_df = None
+    st.session_state.last_preview_html = None
+    st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
+    st.session_state.last_generated_images = []
+    st.session_state.last_generated_prompt = ""
+    st.session_state.last_paste_signature = ""
+    st.session_state.quick_mode = None
+    st.session_state.pending_submission = None
+
+def start_new_chat(project_id: str = None):
+    """새 대화 초안. 실제 대화 문서는 첫 메시지를 보낼 때 만든다."""
+    st.session_state.current_chat_id = None
+    st.session_state.current_project_id = project_id
+    reset_chat_view_state()
+
+def open_chat(chat_id: str):
+    st.session_state.current_chat_id = chat_id
+    st.session_state.current_project_id = load_chat(chat_id).get("project_id")
+    reset_chat_view_state()
+
+def delete_chat_action(chat_id: str):
+    delete_chat(chat_id)
+    if st.session_state.current_chat_id == chat_id:
+        start_new_chat(st.session_state.current_project_id)
+
+def set_quick_mode(mode: str):
+    st.session_state.quick_mode = None if st.session_state.quick_mode == mode else mode
+
+def clear_quick_mode():
+    st.session_state.quick_mode = None
+
+def sync_tool_state():
+    selected = st.session_state.get("tool_pills") or []
+    st.session_state.use_web_search = "web" in selected
+    st.session_state.deep_think = "think" in selected
+    st.session_state.rag_enabled = "rag" in selected
+
+def clear_attachments():
+    st.session_state.uploaded_files_cache = []
+    st.session_state.last_paste_signature = ""
+
+def logout():
+    reset_chat_view_state()
+    st.session_state.logged_in = False
+    st.session_state.username = None
+    st.session_state.current_project_id = None
+    if "current_chat_id" in st.session_state:
+        del st.session_state["current_chat_id"]
+
+def resolve_active_model() -> tuple:
+    """이번 메시지에 쓸 (모델, 추론 강도). '깊게 생각'/딥리서치면 추론 강도를 높인다."""
+    model = st.session_state.model_name
+    effort = st.session_state.reasoning_effort
+    if st.session_state.get("deep_think") or st.session_state.get("quick_mode") == "research":
+        if not supports_reasoning_effort(model):
+            model = DEEP_THINK_FALLBACK_MODEL
+        effort = "high"
+    return model, effort
+
+def build_extra_system_context(project, memory: str, quick_mode: str) -> str:
+    parts = []
+    if project:
+        block = f"[프로젝트: {project['name']}]\n이 대화는 '{project['name']}' 프로젝트에 속한다."
+        if project.get("instructions"):
+            block += f"\n프로젝트 지침:\n{project['instructions']}"
+        parts.append(block)
+    if memory and memory.strip():
+        parts.append(f"[사용자 메모리 — 사용자가 기억해 달라고 한 정보]\n{memory.strip()}")
+    mode = QUICK_ACTIONS.get(quick_mode or "")
+    if mode and mode["instruction"]:
+        parts.append(mode["instruction"])
+    return "\n\n".join(parts)
+
+def apply_quick_mode_to_route(route: dict, quick_mode: str, query: str) -> dict:
+    """홈 화면 작업 카드(모드)에 맞춰 라우팅 결과를 보정."""
+    route = dict(route)
+    if quick_mode == "image":
+        route.update(intent="image_generation", design_output="none")
+        route["image_prompt"] = route.get("image_prompt") or query
+    elif quick_mode == "research":
+        route.update(needs_search=True, use_openai_web=True, use_naver_web=True, use_naver_news=True)
+    elif quick_mode in ("doc", "data", "minutes", "code"):
+        if route.get("intent") == "image_generation":
+            route["intent"] = "chat"
+        if quick_mode == "code" and route.get("design_output", "none") == "none":
+            route["design_output"] = "code"
+    return route
+
+def process_attachments(files) -> tuple:
+    """첨부 파일 → (모델용 텍스트 컨텍스트, 이미지 입력 목록, 오류 목록)."""
+    file_context = ""
+    image_inputs = []
+    errors = []
+    for f in files or []:
+        ext = f.name.split(".")[-1].lower()
+        try:
+            if ext == "pdf":
+                file_context += f"\n\n[PDF: {f.name}]\n{read_pdf(f)}"
+            elif ext in ["xlsx", "xls"]:
+                excel_text, _ = read_excel(f)
+                file_context += f"\n\n[EXCEL: {f.name}]\n{excel_text}"
+            elif ext == "csv":
+                csv_text, _ = read_csv(f)
+                file_context += f"\n\n[CSV: {f.name}]\n{csv_text}"
+            elif ext == "pptx":
+                file_context += f"\n\n[PPTX: {f.name}]\n{read_ppt(f)}"
+            elif ext == "docx":
+                file_context += f"\n\n[DOCX: {f.name}]\n{read_docx(f)}"
+            elif ext == "txt":
+                file_context += f"\n\n[TXT: {f.name}]\n{read_txt(f)}"
+            elif ext in ["png", "jpg", "jpeg", "webp"]:
+                file_context += f"""
+[이미지 파일: {f.name}]
+이 이미지는 사용자가 첨부한 원본 이미지입니다.
+OCR 전처리 텍스트는 제공하지 않으니, 필요한 경우 이미지 자체를 직접 분석하세요.
+여권, 비자, 신분증, 문서 이미지, 캡처 화면일 수 있으므로
+이름, 여권번호, 국적, 생년월일, 발급일, 만료일, 비자 종류, 체류기간 등의 정보가 보이면 정리하세요.
+"""
+                image_inputs.append({
+                    "type": "input_image",
+                    "image_url": f"data:{f.type};base64,{image_to_base64(f)}"
+                })
+        except Exception as e:
+            errors.append(f"{f.name} 처리 중 오류: {e}")
+    return file_context, image_inputs, errors
 
 # ---------------------------------
-# 사이드바
+# 다이얼로그
 # ---------------------------------
-with st.sidebar:
-    st.write(f"로그인 사용자: **{st.session_state.username}**")
+@st.dialog("대화 검색", width="large")
+def search_dialog():
+    keyword = st.text_input("검색어", placeholder="제목이나 대화 내용으로 검색", key="dlg_search_q")
+    if not keyword.strip():
+        st.caption("키워드를 입력하면 모든 대화(프로젝트 포함)에서 찾아요.")
+        return
+    results = search_chats(keyword)
+    if not results:
+        st.caption("검색 결과 없음")
+        return
+    st.caption(f"검색 결과 {len(results)}건")
+    for res in results:
+        if st.button(res["title"], key=f"dlg_srch_{res['id']}", icon=":material/chat_bubble_outline:",
+                     use_container_width=True):
+            open_chat(res["id"])
+            st.rerun()
+        for snippet in res["snippets"]:
+            st.caption(f"…{snippet}…")
 
-    if st.button("로그아웃", use_container_width=True):
-        st.session_state.logged_in = False
-        st.session_state.username = None
-        st.session_state.uploaded_files_cache = []
-        st.session_state.last_result_df = None
-        st.session_state.last_preview_html = None
-        st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
-        st.session_state.last_generated_images = []
-        st.session_state.last_generated_prompt = ""
-        st.session_state.last_paste_signature = ""
-        if "current_chat_id" in st.session_state:
-            del st.session_state["current_chat_id"]
-        st.rerun()
-
-    st.divider()
-    st.header("대화")
-
-    if st.button("＋ 새 대화", use_container_width=True):
-        st.session_state.current_chat_id = create_new_chat()
-        st.session_state.uploaded_files_cache = []
-        st.session_state.last_result_df = None
-        st.session_state.last_preview_html = None
-        st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
-        st.session_state.last_generated_images = []
-        st.session_state.last_generated_prompt = ""
-        st.session_state.last_paste_signature = ""
-        st.rerun()
-
-    st.divider()
-
-    search_input = st.text_input(
-        "대화 검색",
-        value=st.session_state.chat_search_query,
-        placeholder="키워드로 검색...",
-        key="sidebar_chat_search",
+@st.dialog("메모리")
+def memory_dialog():
+    st.caption("여기 적은 내용은 모든 대화에서 AI가 참고합니다. 내 역할, 담당 시스템, 선호하는 답변 형식 등을 적어 두세요.")
+    text = st.text_area(
+        "메모리",
+        value=get_user_memory(),
+        height=220,
+        placeholder="예: 나는 사내 IT 담당자이고 ERP와 BTMS 운영을 맡고 있어.\n답변은 표 위주로 간결하게 정리해줘.",
         label_visibility="collapsed",
     )
-    if search_input != st.session_state.chat_search_query:
-        st.session_state.chat_search_query = search_input
+    if st.button("저장", type="primary", use_container_width=True):
+        set_user_memory(text)
+        st.toast("메모리를 저장했어요")
         st.rerun()
 
-    if st.session_state.chat_search_query.strip():
-        search_results = search_chats(st.session_state.chat_search_query)
-        if search_results:
-            st.caption(f"검색 결과 {len(search_results)}건")
-            for res in search_results:
-                col1, col2 = st.columns([4, 1])
-                with col1:
-                    if st.button(res["title"], key=f"srch_{res['id']}", use_container_width=True):
-                        st.session_state.current_chat_id = res["id"]
-                        st.session_state.chat_search_query = ""
-                        st.session_state.uploaded_files_cache = []
-                        st.session_state.last_result_df = None
-                        st.session_state.last_preview_html = None
-                        st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
-                        st.session_state.last_generated_images = []
-                        st.session_state.last_generated_prompt = ""
-                        st.session_state.last_paste_signature = ""
-                        st.rerun()
-                with col2:
-                    if st.button("🗑", key=f"srch_del_{res['id']}", use_container_width=True):
-                        deleting_current = (st.session_state.current_chat_id == res["id"])
-                        delete_chat(res["id"])
-                        remaining = list_chats()
-                        if deleting_current:
-                            if remaining:
-                                st.session_state.current_chat_id = remaining[0]["id"]
-                            else:
-                                st.session_state.current_chat_id = create_new_chat()
-                        st.rerun()
-                for snippet in res["snippets"]:
-                    st.caption(f"…{snippet}…")
-        else:
-            st.caption("검색 결과 없음")
-    else:
-        for chat in list_chats():
-            col1, col2 = st.columns([4, 1])
-
-            with col1:
-                if st.button(chat["title"], key=f"open_{chat['id']}", use_container_width=True):
-                    st.session_state.current_chat_id = chat["id"]
-                    st.session_state.uploaded_files_cache = []
-                    st.session_state.last_result_df = None
-                    st.session_state.last_preview_html = None
-                    st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
-                    st.session_state.last_generated_images = []
-                    st.session_state.last_generated_prompt = ""
-                    st.session_state.last_paste_signature = ""
-                    st.rerun()
-
-            with col2:
-                if st.button("🗑", key=f"del_{chat['id']}", use_container_width=True):
-                    deleting_current = (st.session_state.current_chat_id == chat["id"])
-                    delete_chat(chat["id"])
-                    remaining = list_chats()
-                    if deleting_current:
-                        if remaining:
-                            st.session_state.current_chat_id = remaining[0]["id"]
-                        else:
-                            st.session_state.current_chat_id = create_new_chat()
-                    st.rerun()
-
-    st.divider()
-    st.header("Agent 역할")
-    sidebar_chat_data = load_chat(st.session_state.current_chat_id)
-    current_agent_role = sidebar_chat_data.get("agent_role", "")
-    with st.form(key=f"agent_role_form_{st.session_state.current_chat_id}"):
-        edited_agent_role = st.text_input(
-            "이 대화의 역할",
-            value=current_agent_role,
-            placeholder="예: 너는 서비스 기획자야. 기획자 관점으로 답변해줘.",
-        )
-        col_apply, col_clear = st.columns(2)
-        with col_apply:
-            apply_clicked = st.form_submit_button("적용하기", use_container_width=True)
-        with col_clear:
-            clear_clicked = st.form_submit_button("역할 비우기", use_container_width=True)
-
-    if apply_clicked:
-        update_chat_agent_role(st.session_state.current_chat_id, edited_agent_role)
-        st.success("이 대화의 Agent 역할이 적용되었습니다.")
-        st.rerun()
-
-    if clear_clicked:
-        update_chat_agent_role(st.session_state.current_chat_id, "")
-        st.success("Agent 역할을 비웠습니다.")
-        st.rerun()
-
-    st.caption("예시: '너는 PM이야', '너는 마케팅 카피라이터야', '너는 여행 플래너야'")
-
-    st.divider()
-    st.header("답변 설정")
-
-    _model_opts = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1", "gpt-5.4", "gpt-6.2-sol", "gpt-6.2-astra", "o4-mini", "o3"]
-    if st.session_state.model_name not in _model_opts:
-        st.session_state.model_name = "gpt-4.1-mini"
-    st.session_state.model_name = st.selectbox(
-        "모델", _model_opts,
-        index=_model_opts.index(st.session_state.model_name),
-        format_func=lambda m: {
-            "gpt-4o-mini":  "GPT-4o mini",
-            "gpt-4.1-mini": "GPT-4.1 mini",
-            "gpt-4.1":      "GPT-4.1",
-            "gpt-5.4":      "GPT-5.4",
-            "gpt-6.2-sol":   "GPT-6.2 Sol ✨ 최신 (균형)",
-            "gpt-6.2-astra": "GPT-6.2 Astra ✨ 최신 (최고 성능)",
-            "o4-mini":      "o4-mini 🧠 추론",
-            "o3":           "o3 🧠 추론 (고성능)",
-        }.get(m, m)
-    )
-
-    if supports_reasoning_effort(st.session_state.model_name):
-        _effort_opts = reasoning_effort_options(st.session_state.model_name)
-        if st.session_state.reasoning_effort not in _effort_opts:
-            st.session_state.reasoning_effort = "medium"
-        st.session_state.reasoning_effort = st.select_slider(
-            "추론 강도",
-            options=_effort_opts,
-            value=st.session_state.reasoning_effort,
-            format_func=lambda v: REASONING_EFFORT_LABELS.get(v, v)
-        )
-        st.caption("강도가 높을수록 더 깊이 생각하지만 시간이 걸립니다.")
-
-    _len_opts = ["짧게", "보통", "자세히"]
-    if st.session_state.answer_length not in _len_opts:
-        st.session_state.answer_length = "보통"
-    st.session_state.answer_length = st.selectbox(
-        "답변 길이", _len_opts,
-        index=_len_opts.index(st.session_state.answer_length)
-    )
-
-    st.divider()
-    st.header("검색 설정")
-
-    st.session_state.use_web_search = st.toggle(
-        "검색 사용",
-        value=st.session_state.use_web_search
-    )
-
-    st.session_state.auto_search_only = st.toggle(
-        "검색 필요 질문만 자동검색",
-        value=st.session_state.auto_search_only
-    )
-
-    st.session_state.show_search_images = st.toggle(
-        "네이버 이미지 보기",
-        value=st.session_state.show_search_images
-    )
-
-    st.session_state.show_web_sources = st.toggle(
-        "OpenAI 웹 출처 보기",
-        value=st.session_state.show_web_sources
-    )
-
-    st.caption("국내 장소/맛집/이미지는 네이버, 최신 뉴스/웹정보는 OpenAI 웹검색을 함께 사용합니다. 질문 성격에 따라 로컬·뉴스·웹문서·이미지를 자동 조합합니다.")
-
-    st.divider()
-    st.header("📚 RAG 문서 Q&A")
-
-    st.session_state.rag_enabled = st.toggle(
-        "RAG 모드 (문서 기반 답변)",
-        value=st.session_state.rag_enabled,
-    )
-    st.caption("켜면 인덱싱된 문서에서 관련 청크만 찾아 답변에 활용합니다.")
-
+@st.dialog("파일 보관함", width="large")
+def files_dialog():
+    st.caption("문서를 올려 두면 입력창 아래 **📚 문서 참고**를 켰을 때 관련 내용을 찾아 답변에 활용합니다.")
     rag_username = st.session_state.get("username", "guest")
-    rag_docs = list_rag_docs(rag_username)
 
     rag_upload = st.file_uploader(
         "문서 인덱싱 (PDF / DOCX / PPTX / TXT)",
         type=RAG_FILE_TYPES,
         key="rag_uploader",
-        label_visibility="collapsed",
     )
-    st.caption("지원 형식: PDF · DOCX · PPTX · TXT")
 
-    # 인덱싱 결과는 rerun 후에도 보이도록 세션에 보관
     rag_result = st.session_state.pop("rag_index_result", None)
     if rag_result:
         level, msg = rag_result
         (st.success if level == "success" else st.error)(msg)
 
     if rag_upload and not st.session_state.rag_indexing:
-        if st.button("인덱싱 시작", use_container_width=True):
+        if st.button("보관함에 추가", type="primary", use_container_width=True):
             st.session_state.rag_indexing = True
             try:
                 with st.spinner(f"'{rag_upload.name}' 임베딩 중..."):
@@ -2472,176 +2756,297 @@ with st.sidebar:
                 st.session_state.rag_index_result = ("error", f"인덱싱 중 오류: {e}")
             finally:
                 st.session_state.rag_indexing = False
-            st.rerun()
+            st.rerun(scope="fragment")
 
-    if rag_docs:
-        st.caption(f"인덱싱된 문서 {len(rag_docs)}건")
-        for doc in rag_docs:
-            col_d1, col_d2 = st.columns([5, 1])
-            with col_d1:
-                st.caption(f"📄 {doc['filename']} ({doc['chunks']}청크)")
-            with col_d2:
-                if st.button("🗑", key=f"rag_del_{doc['doc_id']}"):
-                    delete_rag_doc(rag_username, doc["doc_id"])
-                    st.rerun()
-    else:
-        st.caption("인덱싱된 문서 없음")
+    rag_docs = list_rag_docs(rag_username)
+    st.markdown(f"**보관된 문서 {len(rag_docs)}건**")
+    if not rag_docs:
+        st.caption("보관된 문서 없음")
+    for doc in rag_docs:
+        col_d1, col_d2 = st.columns([8, 1], vertical_alignment="center")
+        with col_d1:
+            st.markdown(f":material/draft: {doc['filename']} <span style='color:#888'>({doc['chunks']}청크)</span>",
+                        unsafe_allow_html=True)
+        with col_d2:
+            if st.button("", icon=":material/delete:", key=f"rag_del_{doc['doc_id']}", type="tertiary"):
+                delete_rag_doc(rag_username, doc["doc_id"])
+                st.rerun(scope="fragment")
 
-# ---------------------------------
-# 현재 대화 로드
-# ---------------------------------
-current_data = load_chat(st.session_state.current_chat_id)
-messages = current_data["messages"]
-current_agent_role = current_data.get("agent_role", "").strip()
+@st.dialog("예약 작업")
+def schedule_dialog():
+    st.info("준비 중인 기능이에요. 정해진 시간에 뉴스 브리핑, 리포트 요약 같은 작업을 자동으로 실행할 수 있게 할 예정입니다.")
 
-if current_agent_role:
-    st.info(f"🧠 현재 대화 Agent 역할: {current_agent_role}")
-
-# ---------------------------------
-# 🛂 여권 / 비자 전용 분석 섹션
-# ---------------------------------
-with st.expander("🛂 여권 / 비자 분석", expanded=False):
-    st.caption("이미지를 업로드하면 AI가 자동으로 정보를 추출합니다. 채팅창과 별도로 동작합니다.")
-
+@st.dialog("여권 · 비자 분석", width="large")
+def passport_dialog():
+    st.caption("이미지를 업로드하면 AI가 자동으로 정보를 추출합니다. 채팅과 별도로 동작합니다.")
     passport_files = st.file_uploader(
         "여권 · 비자 · 외국인등록증 이미지",
         type=["png", "jpg", "jpeg", "webp"],
         accept_multiple_files=True,
         key="passport_uploader"
     )
+    if not passport_files:
+        return
 
-    if passport_files:
-        thumb_cols = st.columns(min(len(passport_files), 4))
-        for idx, pf in enumerate(passport_files):
-            with thumb_cols[idx % 4]:
-                st.image(pf, caption=pf.name, use_container_width=True)
+    thumb_cols = st.columns(min(len(passport_files), 4))
+    for idx, pf in enumerate(passport_files):
+        with thumb_cols[idx % 4]:
+            st.image(pf, caption=pf.name, use_container_width=True)
 
-        if st.button("분석하기", type="primary", use_container_width=True, key="passport_analyze_btn"):
-            with st.spinner("AI가 이미지를 분석 중입니다..."):
-                p_raw, p_df = analyze_passport_images(passport_files)
+    if st.button("분석하기", type="primary", use_container_width=True, key="passport_analyze_btn"):
+        with st.spinner("AI가 이미지를 분석 중입니다..."):
+            p_raw, p_df = analyze_passport_images(passport_files)
 
-            if p_df is not None and not p_df.empty:
-                st.success("분석 완료!")
-                st.dataframe(p_df, use_container_width=True)
-                p_excel = dataframe_to_excel_bytes(p_df, sheet_name="여권비자분석")
-                st.download_button(
-                    label="📥 Excel 다운로드",
-                    data=p_excel,
-                    file_name="passport_visa_result.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="passport_excel_dl"
-                )
-            else:
-                st.warning("정보를 추출하지 못했습니다. 이미지를 확인해주세요.")
-                if p_raw:
-                    with st.expander("AI 원본 응답"):
-                        st.text(p_raw)
+        if p_df is not None and not p_df.empty:
+            st.success("분석 완료!")
+            st.dataframe(p_df, use_container_width=True)
+            st.download_button(
+                label="📥 Excel 다운로드",
+                data=dataframe_to_excel_bytes(p_df, sheet_name="여권비자분석"),
+                file_name="passport_visa_result.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="passport_excel_dl"
+            )
+        else:
+            st.warning("정보를 추출하지 못했습니다. 이미지를 확인해주세요.")
+            if p_raw:
+                with st.expander("AI 원본 응답"):
+                    st.text(p_raw)
 
-st.divider()
+@st.dialog("관리자 대시보드", width="large")
+def admin_dialog():
+    stats = get_usage_stats()
+    projects = {p["id"]: p["name"] for p in list_projects()}
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("대화", f"{stats['chats']:,}")
+    c2.metric("메시지", f"{stats['messages']:,}")
+    c3.metric("프로젝트", f"{len(projects):,}")
+    c4.metric("보관 문서", f"{len(list_rag_docs(st.session_state.get('username', 'guest'))):,}")
 
-# ---------------------------------
-# 파일 첨부 안내 (채팅창 첨부 사용)
-# ---------------------------------
-st.caption("📎 파일/스크린샷 첨부는 아래 대화 입력창(+)에서 해주세요.")
+    if stats["by_project"]:
+        st.markdown("**프로젝트별 사용량**")
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "프로젝트": projects.get(r["_id"], "프로젝트 없음") if r["_id"] else "프로젝트 없음",
+                    "대화": r["chats"],
+                    "메시지": r["messages"],
+                }
+                for r in sorted(stats["by_project"], key=lambda r: -r["messages"])
+            ]),
+            use_container_width=True,
+            hide_index=True,
+        )
+    st.caption(f"현재 로그인한 사용자({st.session_state.username}) 기준 통계입니다.")
 
-active_files = st.session_state.uploaded_files_cache
-
-file_context = ""
-image_inputs = []
-
-if active_files:
-    st.success(f"{len(active_files)}개 파일 업로드됨")
-
-    for f in active_files:
-        ext = f.name.split(".")[-1].lower()
-        st.write("첨부됨:", f.name)
-
-        try:
-            if ext == "pdf":
-                text = read_pdf(f)
-                file_context += f"\n\n[PDF: {f.name}]\n{text}"
-
-            elif ext in ["xlsx", "xls"]:
-                excel_text, previews = read_excel(f)
-                file_context += f"\n\n[EXCEL: {f.name}]\n{excel_text}"
-                for sheet_name, df in previews:
-                    with st.expander(f"미리보기: {f.name} / {sheet_name}", expanded=False):
-                        st.dataframe(df, use_container_width=True)
-
-            elif ext == "csv":
-                csv_text, preview_df = read_csv(f)
-                file_context += f"\n\n[CSV: {f.name}]\n{csv_text}"
-                if preview_df is not None:
-                    with st.expander(f"미리보기: {f.name}", expanded=False):
-                        st.dataframe(preview_df, use_container_width=True)
-
-            elif ext == "pptx":
-                text = read_ppt(f)
-                file_context += f"\n\n[PPTX: {f.name}]\n{text}"
-
-            elif ext == "docx":
-                text = read_docx(f)
-                file_context += f"\n\n[DOCX: {f.name}]\n{text}"
-
-            elif ext == "txt":
-                text = read_txt(f)
-                file_context += f"\n\n[TXT: {f.name}]\n{text}"
-
-            elif ext in ["png", "jpg", "jpeg", "webp"]:
-                with st.expander(f"이미지 미리보기: {f.name}", expanded=False):
-                    st.image(f, caption=f"{f.name} 원본", use_container_width=True)
-
-                file_context += f"""
-[이미지 파일: {f.name}]
-이 이미지는 사용자가 첨부한 원본 이미지입니다.
-OCR 전처리 텍스트는 제공하지 않으니, 필요한 경우 이미지 자체를 직접 분석하세요.
-여권, 비자, 신분증, 문서 이미지, 캡처 화면일 수 있으므로
-이름, 여권번호, 국적, 생년월일, 발급일, 만료일, 비자 종류, 체류기간 등의 정보가 보이면 정리하세요.
-"""
-
-                image_inputs.append({
-                    "type": "input_image",
-                    "image_url": f"data:{f.type};base64,{image_to_base64(f)}"
-                })
-
-        except Exception as e:
-            st.error(f"{f.name} 처리 중 오류: {e}")
-
-    if st.button("첨부 파일 비우기"):
-        st.session_state.uploaded_files_cache = []
-        st.session_state.last_paste_signature = ""
+@st.dialog("새 프로젝트")
+def new_project_dialog():
+    name = st.text_input("프로젝트 이름", max_chars=40, placeholder="예: BTMS 리뉴얼")
+    instructions = st.text_area(
+        "프로젝트 지침 (선택)",
+        height=150,
+        placeholder="이 프로젝트의 모든 대화에 적용할 배경과 규칙을 적어 주세요.\n예: BTMS 리뉴얼 프로젝트야. 일정은 2027년 3월 오픈, 산출물은 화면설계서와 요구사항 정의서야.",
+    )
+    if st.button("만들기", type="primary", use_container_width=True, disabled=not name.strip()):
+        project_id = create_project(name, instructions)
+        start_new_chat(project_id)
         st.rerun()
-else:
-    st.info("업로드된 파일 없음")
 
-with st.expander("첨부 데이터 확인", expanded=False):
-    st.write("file_context 길이:", len(file_context))
-    st.write("image_inputs 개수:", len(image_inputs))
+@st.dialog("프로젝트 설정")
+def project_settings_dialog(project: dict):
+    name = st.text_input("프로젝트 이름", value=project["name"], max_chars=40)
+    instructions = st.text_area("프로젝트 지침", value=project.get("instructions", ""), height=160)
+    if st.button("저장", type="primary", use_container_width=True, disabled=not name.strip()):
+        update_project(project["id"], name, instructions)
+        st.rerun()
+
+    st.divider()
+    confirm = st.checkbox("프로젝트를 삭제합니다 (대화는 '최근 대화'로 옮겨집니다)")
+    if st.button("프로젝트 삭제", use_container_width=True, disabled=not confirm):
+        delete_project(project["id"])
+        if st.session_state.current_project_id == project["id"]:
+            st.session_state.current_project_id = None
+        st.rerun()
 
 # ---------------------------------
-# 이전 대화 출력
+# 사이드바 (대화 처리 후 맨 마지막에 그려 새 대화/제목이 바로 반영되게 함)
 # ---------------------------------
-for msg in messages:
-    with st.chat_message(msg["role"], avatar=get_chat_avatar(msg["role"])):
-        st.write(msg["content"])
+def render_chat_row(chat: dict, scope: str):
+    is_current = chat["id"] == st.session_state.current_chat_id
+    with st.container(key=f"chatrow_{scope}_{chat['id']}"):
+        col_title, col_del = st.columns([6, 1])
+        with col_title:
+            st.button(
+                chat["title"] or "새 대화",
+                key=f"open_{scope}_{chat['id']}",
+                type="primary" if is_current else "tertiary",
+                use_container_width=True,
+                on_click=open_chat,
+                args=(chat["id"],),
+            )
+        with col_del:
+            with st.container(key=f"chatdel_{scope}_{chat['id']}"):
+                st.button(
+                    "",
+                    icon=":material/close:",
+                    key=f"del_{scope}_{chat['id']}",
+                    type="tertiary",
+                    help="대화 삭제",
+                    on_click=delete_chat_action,
+                    args=(chat["id"],),
+                )
+
+def render_sidebar():
+    with st.sidebar:
+        st.button(
+            "새 대화", icon=":material/add:", key="sb_new_chat", type="secondary",
+            use_container_width=True, on_click=start_new_chat,
+        )
+        st.write("")
+        if st.button("대화 검색", icon=":material/search:", key="sb_search", type="tertiary"):
+            search_dialog()
+        if st.button("메모리", icon=":material/psychology:", key="sb_memory", type="tertiary"):
+            memory_dialog()
+        if st.button("파일 보관함", icon=":material/library_books:", key="sb_files", type="tertiary"):
+            files_dialog()
+        if st.button("예약 작업", icon=":material/schedule:", key="sb_schedule", type="tertiary"):
+            schedule_dialog()
+        if st.button("여권 · 비자 분석", icon=":material/badge:", key="sb_passport", type="tertiary"):
+            passport_dialog()
+
+        st.divider()
+        col_label, col_add = st.columns([5, 1], vertical_alignment="center")
+        col_label.markdown("<div class='sb-label'>프로젝트</div>", unsafe_allow_html=True)
+        with col_add:
+            if st.button("", icon=":material/add:", key="sb_new_project", type="tertiary", help="새 프로젝트"):
+                new_project_dialog()
+
+        projects = list_projects()
+        if not projects:
+            st.caption("프로젝트를 만들면 관련 대화를 한곳에 모으고 공통 지침을 적용할 수 있어요.")
+        for project in projects:
+            selected = project["id"] == st.session_state.current_project_id
+            st.button(
+                project["name"],
+                key=f"proj_{project['id']}",
+                icon=":material/folder_open:" if selected else ":material/folder:",
+                type="tertiary",
+                use_container_width=True,
+                on_click=start_new_chat,
+                args=(project["id"],),
+            )
+            if selected:
+                with st.container(key=f"projkids_{project['id']}"):
+                    st.button(
+                        "이 프로젝트에서 새 대화", icon=":material/add:", key=f"proj_new_{project['id']}",
+                        type="primary" if st.session_state.current_chat_id is None else "tertiary",
+                        use_container_width=True, on_click=start_new_chat, args=(project["id"],),
+                    )
+                    for chat in list_chats(project_id=project["id"], limit=30):
+                        render_chat_row(chat, scope="p")
+                    if st.button("프로젝트 설정", icon=":material/settings:", key=f"proj_cfg_{project['id']}",
+                                 type="tertiary", use_container_width=True):
+                        project_settings_dialog(project)
+
+        st.divider()
+        st.markdown("<div class='sb-label'>최근 대화</div>", unsafe_allow_html=True)
+        recent = list_chats(project_id=None, limit=30)
+        if not recent:
+            st.caption("아직 대화가 없어요.")
+        for chat in recent:
+            render_chat_row(chat, scope="r")
+
+        st.divider()
+        if st.button("관리자 대시보드", icon=":material/monitoring:", key="sb_admin", type="tertiary"):
+            admin_dialog()
 
 # ---------------------------------
-# 마지막 HTML 미리보기 재표시
+# 상단 헤더 (브랜드 + 모델/설정)
 # ---------------------------------
-if st.session_state.last_generated_images:
-    render_generated_images(st.session_state.last_generated_images)
+def render_header(current_data: dict, current_project):
+    with st.container(key="app_header"):
+        col_brand, col_settings = st.columns([3, 1], vertical_alignment="center")
+        with col_brand:
+            st.markdown(f"<div class='app-brand'>{BRAND_ICON_SVG}{html.escape(APP_NAME)}</div>", unsafe_allow_html=True)
+            crumbs = []
+            if current_project:
+                crumbs.append(f":material/folder: {current_project['name']}")
+            if st.session_state.current_chat_id and current_data.get("title"):
+                crumbs.append(current_data["title"])
+            if crumbs:
+                st.caption(" / ".join(c.replace("*", "\\*") for c in crumbs))
 
-if st.session_state.last_preview_html:
-    render_preview_panel(
-        st.session_state.last_preview_html,
-        st.session_state.last_preview_blocks,
-        key_prefix=f"chat_{st.session_state.current_chat_id}_last"
+        with col_settings:
+            model_label = MODEL_SHORT_LABELS.get(st.session_state.model_name, st.session_state.model_name)
+            with st.popover(model_label, icon=":material/settings:"):
+                render_settings_panel(current_data)
+
+def render_settings_panel(current_data: dict):
+    st.markdown("**답변 설정**")
+    if st.session_state.model_name not in MODEL_OPTIONS:
+        st.session_state.model_name = "gpt-4.1-mini"
+    st.session_state.model_name = st.selectbox(
+        "모델", MODEL_OPTIONS,
+        index=MODEL_OPTIONS.index(st.session_state.model_name),
+        format_func=lambda m: MODEL_LABELS.get(m, m),
     )
 
+    if supports_reasoning_effort(st.session_state.model_name):
+        effort_opts = reasoning_effort_options(st.session_state.model_name)
+        if st.session_state.reasoning_effort not in effort_opts:
+            st.session_state.reasoning_effort = "medium"
+        st.session_state.reasoning_effort = st.select_slider(
+            "추론 강도",
+            options=effort_opts,
+            value=st.session_state.reasoning_effort,
+            format_func=lambda v: REASONING_EFFORT_LABELS.get(v, v),
+        )
+
+    len_opts = ["짧게", "보통", "자세히"]
+    if st.session_state.answer_length not in len_opts:
+        st.session_state.answer_length = "보통"
+    st.session_state.answer_length = st.segmented_control(
+        "답변 길이", len_opts, default=st.session_state.answer_length,
+    ) or st.session_state.answer_length
+
+    st.markdown("**검색 설정**")
+    st.session_state.auto_search_only = st.toggle(
+        "검색이 필요한 질문만 자동 검색", value=st.session_state.auto_search_only,
+        help="끄면 웹 검색이 켜져 있을 때 모든 질문에 검색을 사용합니다.",
+    )
+    st.session_state.show_search_images = st.toggle("네이버 이미지 보기", value=st.session_state.show_search_images)
+    st.session_state.show_web_sources = st.toggle("OpenAI 웹 출처 보기", value=st.session_state.show_web_sources)
+
+    st.markdown("**이 대화의 역할 (Agent)**")
+    if st.session_state.current_chat_id:
+        with st.form(key=f"agent_role_form_{st.session_state.current_chat_id}", border=False):
+            edited_agent_role = st.text_input(
+                "이 대화의 역할",
+                value=current_data.get("agent_role", ""),
+                placeholder="예: 너는 서비스 기획자야.",
+                label_visibility="collapsed",
+            )
+            col_apply, col_clear = st.columns(2)
+            apply_clicked = col_apply.form_submit_button("적용", use_container_width=True)
+            clear_clicked = col_clear.form_submit_button("비우기", use_container_width=True)
+        if apply_clicked or clear_clicked:
+            update_chat_agent_role(st.session_state.current_chat_id, "" if clear_clicked else edited_agent_role)
+            st.rerun()
+    else:
+        st.caption("대화를 시작한 뒤 설정할 수 있어요.")
+
+    st.divider()
+    st.caption(f"로그인: {st.session_state.username}")
+    st.button("로그아웃", icon=":material/logout:", use_container_width=True, on_click=logout)
+
 # ---------------------------------
-# 사용자 입력 (채팅창 첨부 지원)
+# 입력창 / 도구 막대
 # ---------------------------------
-st.caption("💡 채팅창에 포커스를 두고 Ctrl+V로 캡처 이미지를 붙여넣으면 첨부되고, Enter로 바로 전송됩니다.")
+chat_input_file_types = [
+    "pdf", "xlsx", "xls", "csv",
+    "pptx", "docx", "txt",
+    "png", "jpg", "jpeg", "webp"
+]
 
 def mount_clipboard_image_bridge(chat_key: str):
     st.html(
@@ -2747,55 +3152,6 @@ def mount_clipboard_image_bridge(chat_key: str):
         unsafe_allow_javascript=True,
     )
 
-
-if st.session_state.is_generating:
-    if st.button("⏹ 응답 멈춤", use_container_width=True):
-        st.session_state.stop_generation = True
-        st.rerun()
-
-chat_input_file_types = [
-    "pdf", "xlsx", "xls", "csv",
-    "pptx", "docx", "txt",
-    "png", "jpg", "jpeg", "webp"
-]
-
-user_input = ""
-chat_input_files = []
-legacy_chat_uploader_files = []
-
-
-try:
-    chat_payload = st.chat_input(
-        "메시지를 입력하세요 (+ 버튼으로 파일 첨부 / Ctrl+V 이미지 붙여넣기)",
-        accept_file="multiple",
-        file_type=chat_input_file_types,
-        key="main_chat_input_with_file",
-    )
-except Exception:
-    chat_payload = st.chat_input("메시지를 입력하세요", key="main_chat_input_fallback")
-    legacy_chat_uploader_files = st.file_uploader(
-        "파일 첨부(호환 모드)",
-        type=chat_input_file_types,
-        accept_multiple_files=True,
-        key="legacy_chat_uploader",
-        label_visibility="collapsed",
-    ) or []
-
-mount_clipboard_image_bridge("main_chat_input_with_file")
-
-if isinstance(chat_payload, str):
-    user_input = chat_payload.strip()
-elif chat_payload is not None:
-    payload_text = (getattr(chat_payload, "text", "") or "").strip()
-    if payload_text:
-        user_input = payload_text
-    payload_files = list(getattr(chat_payload, "files", []) or [])
-    if payload_files:
-        chat_input_files.extend(payload_files)
-
-if legacy_chat_uploader_files:
-    chat_input_files.extend(list(legacy_chat_uploader_files))
-
 def _files_signature(files):
     if not files:
         return ""
@@ -2811,28 +3167,203 @@ def _files_signature(files):
         parts.append(f"{getattr(f, 'name', 'file')}:{digest}")
     return "|".join(parts)
 
-# 중복 제거
-unique_files = []
-seen_signatures = set()
-for f in chat_input_files:
-    sig = _files_signature([f])
-    if sig and sig not in seen_signatures:
-        seen_signatures.add(sig)
-        unique_files.append(f)
-chat_input_files = unique_files
+def render_chat_input(placeholder: str) -> tuple:
+    """채팅 입력창. (텍스트, 첨부 파일 목록) 반환."""
+    legacy_files = []
+    try:
+        chat_payload = st.chat_input(
+            placeholder,
+            accept_file="multiple",
+            file_type=chat_input_file_types,
+            key="main_chat_input_with_file",
+        )
+    except Exception:
+        chat_payload = st.chat_input(placeholder, key="main_chat_input_fallback")
+        legacy_files = st.file_uploader(
+            "파일 첨부(호환 모드)",
+            type=chat_input_file_types,
+            accept_multiple_files=True,
+            key="legacy_chat_uploader",
+            label_visibility="collapsed",
+        ) or []
 
-submitted_text = (user_input or "").strip()
-has_chat_submission = bool(submitted_text) or bool(chat_input_files)
+    mount_clipboard_image_bridge("main_chat_input_with_file")
+
+    text, files = "", []
+    if isinstance(chat_payload, str):
+        text = chat_payload.strip()
+    elif chat_payload is not None:
+        text = (getattr(chat_payload, "text", "") or "").strip()
+        files.extend(list(getattr(chat_payload, "files", []) or []))
+    files.extend(list(legacy_files))
+
+    unique_files, seen = [], set()
+    for f in files:
+        sig = _files_signature([f])
+        if sig and sig not in seen:
+            seen.add(sig)
+            unique_files.append(f)
+    return text, unique_files
+
+def render_tool_bar():
+    """입력창 주변 도구: 웹 검색 / 깊게 생각 / 문서 참고 + 작업 모드 + 첨부 상태."""
+    with st.container(key="tool_bar"):
+        col_tools, col_mode = st.columns([3, 2], vertical_alignment="center")
+        with col_tools:
+            st.pills(
+                "도구",
+                options=list(TOOL_OPTIONS),
+                format_func=lambda k: TOOL_OPTIONS[k],
+                selection_mode="multi",
+                key="tool_pills",
+                on_change=sync_tool_state,
+                label_visibility="collapsed",
+            )
+        with col_mode:
+            mode = QUICK_ACTIONS.get(st.session_state.quick_mode or "")
+            if mode:
+                st.button(
+                    f"{mode['label']} 모드", icon=":material/close:", key="tb_clear_mode",
+                    type="tertiary", on_click=clear_quick_mode, help="작업 모드 해제",
+                )
+        files = st.session_state.uploaded_files_cache
+        if files:
+            col_files, col_clear = st.columns([5, 1], vertical_alignment="center")
+            names = ", ".join(getattr(f, "name", "파일") for f in files)
+            col_files.caption(f"📎 이 대화에서 참고 중인 첨부 {len(files)}개: {names}")
+            col_clear.button("비우기", key="tb_clear_files", type="tertiary", on_click=clear_attachments)
+    if st.session_state.deep_think and not supports_reasoning_effort(st.session_state.model_name):
+        st.caption(f"🧠 깊게 생각: 현재 모델 대신 {MODEL_SHORT_LABELS[DEEP_THINK_FALLBACK_MODEL]}(추론 강도 high)로 답합니다.")
+
+def render_quick_actions():
+    with st.container(key="quick_actions"):
+        keys = list(QUICK_ACTIONS)
+        for row in range(0, len(keys), 2):
+            cols = st.columns(2)
+            for col, key in zip(cols, keys[row:row + 2]):
+                action = QUICK_ACTIONS[key]
+                col.button(
+                    action["label"],
+                    icon=action["icon"],
+                    key=f"qa_{key}",
+                    type="primary" if st.session_state.quick_mode == key else "secondary",
+                    use_container_width=True,
+                    on_click=set_quick_mode,
+                    args=(key,),
+                )
+
+def input_placeholder() -> str:
+    mode = QUICK_ACTIONS.get(st.session_state.quick_mode or "")
+    return mode["placeholder"] if mode else "무엇이든 물어보세요"
+
+# ---------------------------------
+# 현재 대화 로드
+# ---------------------------------
+sync_tool_state()
+
+current_project = get_project(st.session_state.current_project_id)
+if st.session_state.current_project_id and not current_project:
+    st.session_state.current_project_id = None  # 삭제된 프로젝트
+
+current_data = load_chat(st.session_state.get("current_chat_id"))
+if "current_chat_id" not in st.session_state:
+    st.session_state.current_chat_id = None
+messages = current_data["messages"]
+current_agent_role = current_data.get("agent_role", "").strip()
+pending_submission = st.session_state.get("pending_submission")
+is_empty_chat = not pending_submission and not any(m.get("role") == "user" for m in messages)
+
+render_header(current_data, current_project)
+
+if current_agent_role:
+    st.caption(f"🧠 이 대화의 역할: {current_agent_role}")
+
+if is_empty_chat:
+    # ---------------------------------
+    # 홈 화면 (빈 대화): 인사 + 작업 카드 + 입력창
+    # ---------------------------------
+    with st.container(key="home"):
+        if current_project:
+            with st.container(key="hero_project"):
+                st.caption(f":material/folder: {current_project['name']}")
+        st.markdown(
+            "<div class='hero-title'>무엇을 도와드릴까요?</div>"
+            "<div class='hero-sub'>나만의 AI 업무 파트너</div>",
+            unsafe_allow_html=True,
+        )
+        render_quick_actions()
+        st.write("")
+        user_input, new_files = render_chat_input(input_placeholder())
+        render_tool_bar()
+        st.markdown("<div class='input-hint'>Ctrl+V 이미지 첨부 · Enter 전송</div>", unsafe_allow_html=True)
+else:
+    # ---------------------------------
+    # 이전 대화 출력
+    # ---------------------------------
+    for msg_idx, msg in enumerate(messages):
+        with st.chat_message(msg["role"], avatar=get_chat_avatar(msg["role"])):
+            st.write(msg["content"])
+            if msg.get("preview_html"):
+                st.button(
+                    "🖥 이 시안 다시 보기",
+                    key=f"show_design_{st.session_state.current_chat_id}_{msg_idx}",
+                    on_click=show_design_preview,
+                    args=(msg["preview_html"],),
+                )
+
+    # 마지막 이미지 / HTML 미리보기 재표시 (새 메시지를 처리할 때는 새 결과로 대체되므로 생략)
+    if not pending_submission:
+        if st.session_state.last_generated_images:
+            render_generated_images(st.session_state.last_generated_images)
+
+        if st.session_state.last_preview_html:
+            render_preview_panel(
+                st.session_state.last_preview_html,
+                st.session_state.last_preview_blocks,
+                key_prefix=f"chat_{st.session_state.current_chat_id}_last",
+                mode=st.session_state.get("last_preview_mode", "code"),
+            )
+
+    # 하단 고정 영역: 도구 막대 + 입력창
+    with (getattr(st, "bottom", None) or st._bottom):  # st.bottom: Streamlit 최신 / _bottom: 구버전
+        render_tool_bar()
+        stop_button_slot = st.empty()
+        if pending_submission:
+            stop_button_slot.button("응답 멈춤", icon=":material/stop_circle:", key="stop_generation_btn",
+                                    type="tertiary", on_click=lambda: st.session_state.update(stop_generation=True))
+    user_input, new_files = render_chat_input(input_placeholder())
+
+# 새 입력은 저장만 하고 다시 그린다 → 다음 실행에서 대화 화면으로 처리 (홈 화면에서도 일관된 레이아웃)
+if (user_input or new_files) and not pending_submission:
+    st.session_state.pending_submission = {"text": user_input, "files": new_files}
+    st.rerun()
+
+# ---------------------------------
+# 메시지 처리
+# ---------------------------------
+st.session_state.pending_submission = None
+has_chat_submission = bool(pending_submission)
 
 if has_chat_submission:
+    submitted_text = (pending_submission.get("text") or "").strip()
+    chat_input_files = list(pending_submission.get("files") or [])
+
     if chat_input_files:
         st.session_state.uploaded_files_cache = chat_input_files
-        if not submitted_text:
-            st.info("클립보드/파일 첨부가 감지되었습니다. 이미지 내용을 분석해드릴게요.")
-
     if not submitted_text:
         submitted_text = "첨부한 파일(이미지/문서)을 분석해줘."
 
+    # 이번 메시지에 첨부한 파일까지 포함해 컨텍스트 구성
+    file_context, image_inputs, attachment_errors = process_attachments(st.session_state.uploaded_files_cache)
+    for err in attachment_errors:
+        st.error(err)
+
+    quick_mode = st.session_state.quick_mode
+    active_model, active_effort = resolve_active_model()
+    extra_system_context = build_extra_system_context(current_project, get_user_memory(), quick_mode)
+
+    if not st.session_state.current_chat_id:
+        st.session_state.current_chat_id = create_new_chat(st.session_state.current_project_id)
     chat_id = st.session_state.current_chat_id
 
     messages.append({"role": "user", "content": submitted_text})
@@ -2874,13 +3405,16 @@ if has_chat_submission:
         usage_output_tokens = 0
         usage_reasoning_tokens = 0
         rag_chunks_used = []
+        route = {"design_output": "none", "reuse_last_design": False, "wants_pdf": False}
+        preview_mode = False
+        reused_preview_html = None
 
         try:
             history_for_model = []
             for msg in messages[:-1]:
                 history_for_model.append({
                     "role": msg["role"],
-                    "content": msg["content"]
+                    "content": message_content_for_model(msg)
                 })
 
             has_image_attachment = bool(image_inputs) or any(
@@ -2889,9 +3423,19 @@ if has_chat_submission:
             )
             placeholder.caption("🔀 요청 분석 중...")
             route = route_request(submitted_text, history_for_model, has_image_attachment)
+            route = apply_quick_mode_to_route(route, quick_mode, submitted_text)
             placeholder.empty()
 
-            if route["intent"] == "image_generation" and not should_prioritize_code_preview(submitted_text, chat_input_files):
+            # '시안 보여주기' vs '코드 제공' 구분
+            preview_mode = route.get("design_output") == "preview"
+            if preview_mode and route.get("reuse_last_design"):
+                reused_preview_html = find_latest_design_html(messages[:-1])
+
+            if (
+                route["intent"] == "image_generation"
+                and route.get("design_output", "none") == "none"
+                and not should_prioritize_code_preview(submitted_text, chat_input_files)
+            ):
                 image_prompt = route["image_prompt"]
                 image_spec = build_image_generation_spec(submitted_text, image_prompt, mode=route["image_mode"])
                 placeholder.info("🎨 이미지 생성 중입니다... 잠시만 기다려주세요.")
@@ -2917,7 +3461,7 @@ if has_chat_submission:
                 st.session_state.last_generated_prompt = ""
 
                 force_search = False
-                if st.session_state.use_web_search:
+                if (st.session_state.use_web_search or quick_mode == "research") and not reused_preview_html:
                     if st.session_state.auto_search_only:
                         do_search = route["needs_search"]
                     else:
@@ -2932,7 +3476,7 @@ if has_chat_submission:
                 # RAG 검색
                 rag_context = ""
                 rag_chunks_used = []
-                if st.session_state.rag_enabled:
+                if st.session_state.rag_enabled and not reused_preview_html:
                     rag_chunks_used = search_rag_chunks(
                         st.session_state.get("username", "guest"),
                         submitted_text,
@@ -2955,6 +3499,9 @@ if has_chat_submission:
 RAG 문서 관련 내용 (가장 유사한 청크):
 {rag_context}
 """
+
+                if preview_mode:
+                    user_text += DESIGN_PREVIEW_INSTRUCTION
 
                 if do_search and search_plan.get("use_local"):
                     naver_results_map["local"] = naver_search(search_query, search_type="local", display=5)
@@ -3001,21 +3548,26 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                 usage_input_tokens = 0
                 usage_output_tokens = 0
 
-                if do_search and search_plan.get("use_openai_web"):
+                if reused_preview_html:
+                    # 이미 만든 시안을 다시 보여달라는 요청 → HTML을 다시 출력하지 않고 미리보기만 띄움
+                    full_text = "직전 시안을 브라우저 미리보기로 띄웠어요. 아래에서 화면 폭을 바꿔 보거나 새 탭에서 열 수 있어요."
+                    placeholder.markdown(full_text)
+                elif do_search and search_plan.get("use_openai_web"):
                     full_text, openai_web_sources, (usage_input_tokens, usage_output_tokens) = run_openai_web_search(
-                        model_name=st.session_state.model_name,
+                        model_name=active_model,
                         instructions=build_system_prompt(
                             st.session_state.answer_length,
-                            current_agent_role
+                            current_agent_role,
+                            extra_context=extra_system_context
                         ),
                         history_for_model=history_for_model,
                         user_content=user_content,
-                        reasoning_effort=st.session_state.reasoning_effort,
+                        reasoning_effort=active_effort,
                     )
                     placeholder.markdown(full_text)
-                elif is_reasoning_model(st.session_state.model_name):
+                elif is_reasoning_model(active_model):
                     # ── 추론 모델: 스피너 표시 후 완성된 응답 수신 ──
-                    effort = st.session_state.reasoning_effort
+                    effort = active_effort
                     effort_label = {"low": "빠르게", "medium": "균형있게", "high": "깊게"}.get(effort, effort)
                     placeholder.markdown(f"🧠 **{effort_label} 생각하는 중...**")
                     _t0 = time.time()
@@ -3023,7 +3575,8 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                     # 히스토리를 chat completions 형식으로 변환
                     _chat_messages = [
                         {"role": "developer", "content": build_system_prompt(
-                            st.session_state.answer_length, current_agent_role
+                            st.session_state.answer_length, current_agent_role,
+                            extra_context=extra_system_context
                         )}
                     ]
                     for msg in history_for_model:
@@ -3058,7 +3611,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                     _chat_messages.append({"role": "user", "content": _user_content_chat})
 
                     response = client.chat.completions.create(
-                        model=st.session_state.model_name,
+                        model=active_model,
                         messages=_chat_messages,
                         reasoning_effort=effort,
                     )
@@ -3076,14 +3629,15 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                     st.caption(f"🧠 추론 완료 ({elapsed:.1f}초) · 추론 토큰 {usage_reasoning_tokens:,}")
                 else:
                     stream = client.responses.create(
-                        **reasoning_kwargs(st.session_state.model_name, st.session_state.reasoning_effort),
-                        model=st.session_state.model_name,
+                        **reasoning_kwargs(active_model, active_effort),
+                        model=active_model,
                         input=[
                             {
                                 "role": "system",
                                 "content": build_system_prompt(
                                     st.session_state.answer_length,
-                                    current_agent_role
+                                    current_agent_role,
+                            extra_context=extra_system_context
                                 )
                             },
                             *history_for_model,
@@ -3092,7 +3646,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                         stream=True
                     )
 
-                    if is_streaming_reasoning_model(st.session_state.model_name):
+                    if is_streaming_reasoning_model(active_model):
                         placeholder.markdown("🧠 **생각하는 중...**")
 
                     for event in stream:
@@ -3101,7 +3655,8 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                             break
                         if event.type == "response.output_text.delta":
                             full_text += event.delta
-                            placeholder.markdown(full_text + "▌")
+                            live_text = strip_code_blocks_for_display(full_text) if preview_mode else full_text
+                            placeholder.markdown(live_text + "▌")
                         elif event.type == "response.completed":
                             try:
                                 usage_input_tokens = event.response.usage.input_tokens or 0
@@ -3115,6 +3670,9 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 
                     placeholder.markdown(full_text)
 
+            if preview_mode and not reused_preview_html:
+                placeholder.markdown(strip_code_blocks_for_display(full_text))
+
         except Exception as e:
             full_text = f"오류가 발생했습니다: {e}"
             placeholder.error(full_text)
@@ -3122,13 +3680,27 @@ RAG 문서 관련 내용 (가장 유사한 청크):
             st.session_state.is_generating = False
             st.session_state.stop_generation = False
 
-        messages.append({"role": "assistant", "content": full_text})
-        append_message(chat_id, "assistant", full_text)
+        # 미리보기 HTML 결정 (저장 전에 계산해 메시지에 함께 보관)
+        preview_html, preview_blocks = None, {"html": "", "css": "", "js": ""}
+        response_ok = not full_text.startswith("오류가 발생했습니다")
+        if reused_preview_html:
+            preview_html = reused_preview_html
+        elif response_ok and (preview_mode or should_show_preview(submitted_text, full_text)):
+            preview_html, preview_blocks = build_preview_html_from_response(full_text)
+
+        saved_content, message_extra = full_text, {}
+        if preview_mode and preview_html:
+            # 시안 모드: 채팅에는 코드 대신 요약만, HTML은 별도 필드에 저장
+            saved_content = strip_code_blocks_for_display(full_text)
+            message_extra = {"preview_html": preview_html}
+
+        messages.append({"role": "assistant", "content": saved_content, **message_extra})
+        append_message(chat_id, "assistant", saved_content, extra=message_extra)
 
         if usage_input_tokens or usage_output_tokens:
             st.markdown(
                 f"<div style='font-size:0.8rem;color:#8a7560;margin-top:4px'>"
-                f"{calc_usage_display(st.session_state.model_name, usage_input_tokens, usage_output_tokens, usage_reasoning_tokens)}"
+                f"{calc_usage_display(active_model, usage_input_tokens, usage_output_tokens, usage_reasoning_tokens)}"
                 f"</div>",
                 unsafe_allow_html=True
             )
@@ -3188,17 +3760,31 @@ RAG 문서 관련 내용 (가장 유사한 청크):
         st.session_state.last_preview_html = None
         st.session_state.last_preview_blocks = {"html": "", "css": "", "js": ""}
 
-        if should_show_preview(submitted_text, full_text):
-            preview_html, preview_blocks = build_preview_html_from_response(full_text)
+        if preview_html:
+            panel_mode = "preview" if preview_mode else "code"
+            st.session_state.last_preview_html = preview_html
+            st.session_state.last_preview_blocks = preview_blocks
+            st.session_state.last_preview_mode = panel_mode
 
-            if preview_html:
-                st.session_state.last_preview_html = preview_html
-                st.session_state.last_preview_blocks = preview_blocks
-                render_preview_panel(
-                    preview_html,
-                    preview_blocks,
-                    key_prefix=f"chat_{chat_id}_live"
-                )
-            else:
-                if "```css" in full_text.lower() and "```html" not in full_text.lower():
-                    st.info("CSS 코드만 있어서 미리보기는 생략했습니다. HTML 코드까지 같이 있으면 바로 렌더됩니다.")
+            if route.get("wants_pdf"):
+                with st.spinner("📄 PDF 파일 만드는 중..."):
+                    build_preview_pdf(preview_html)
+
+            render_preview_panel(
+                preview_html,
+                preview_blocks,
+                key_prefix=f"chat_{chat_id}_live",
+                mode=panel_mode,
+            )
+        elif preview_mode and response_ok:
+            st.info("보여드릴 시안이 아직 없어요. 어떤 화면을 원하는지 알려 주시면 시안을 만들어 미리보기로 띄울게요.")
+        elif "```css" in full_text.lower() and "```html" not in full_text.lower():
+            st.info("CSS 코드만 있어서 미리보기는 생략했습니다. HTML 코드까지 같이 있으면 바로 렌더됩니다.")
+
+    if not is_empty_chat:
+        stop_button_slot.empty()
+
+# ---------------------------------
+# 사이드바 (대화 처리 후 그려서 새 대화·제목이 바로 반영)
+# ---------------------------------
+render_sidebar()
