@@ -526,19 +526,42 @@ def read_csv(file):
         except Exception as e:
             return f"[CSV 읽기 실패: {e}]", None
 
+def _iter_ppt_shape_texts(shapes):
+    """도형 텍스트를 재귀적으로 추출 (그룹 도형, 표 포함)."""
+    for shape in shapes:
+        try:
+            if getattr(shape, "shape_type", None) == 6 and hasattr(shape, "shapes"):  # GROUP
+                yield from _iter_ppt_shape_texts(shape.shapes)
+                continue
+            if getattr(shape, "has_table", False) and shape.has_table:
+                for row in shape.table.rows:
+                    cells = [c.text.strip() for c in row.cells]
+                    if any(cells):
+                        yield " | ".join(cells)
+                continue
+            if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+                value = shape.text_frame.text.strip()
+                if value:
+                    yield value
+        except Exception:
+            continue
+
 def read_ppt(file):
     try:
         file.seek(0)
         prs = Presentation(file)
         text = ""
         for i, slide in enumerate(prs.slides, start=1):
-            slide_texts = []
-            for shape in slide.shapes:
-                if hasattr(shape, "text") and shape.text:
-                    value = shape.text.strip()
-                    if value:
-                        slide_texts.append(value)
-            text += f"\n[슬라이드 {i}]\n" + "\n".join(slide_texts) + "\n"
+            slide_texts = list(_iter_ppt_shape_texts(slide.shapes))
+            try:
+                if slide.has_notes_slide:
+                    notes = slide.notes_slide.notes_text_frame.text.strip()
+                    if notes:
+                        slide_texts.append(f"(노트) {notes}")
+            except Exception:
+                pass
+            if slide_texts:
+                text += f"\n[슬라이드 {i}]\n" + "\n".join(slide_texts) + "\n"
         return text.strip()
     except Exception as e:
         return f"[PPT 읽기 실패: {e}]"
@@ -560,6 +583,29 @@ def read_txt(file):
         except Exception:
             pass
     return raw.decode("utf-8", errors="ignore")
+
+RAG_FILE_TYPES = ["pdf", "docx", "pptx", "txt"]
+
+def extract_text_for_rag(file) -> tuple[str, str]:
+    """RAG 인덱싱용 텍스트 추출. (text, error_message) 반환 — 성공 시 error는 ""."""
+    name = getattr(file, "name", "")
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+
+    if ext == "ppt":
+        return "", "구형 PPT(.ppt)는 지원하지 않습니다. PowerPoint에서 '다른 이름으로 저장 → .pptx'로 변환 후 올려 주세요."
+    if ext not in RAG_FILE_TYPES:
+        return "", f"지원하지 않는 형식입니다 (.{ext}). 지원: {', '.join(RAG_FILE_TYPES)}"
+
+    readers = {"pdf": read_pdf, "docx": read_docx, "pptx": read_ppt, "txt": read_txt}
+    text = readers[ext](file) or ""
+
+    failure_prefixes = ("[PDF 읽기 실패", "[DOCX 읽기 실패", "[PPT 읽기 실패")
+    if text.startswith(failure_prefixes):
+        return "", text.strip("[]")
+    if not text.strip():
+        hint = " (이미지로만 된 슬라이드/스캔 문서는 텍스트를 추출할 수 없습니다)" if ext in ("pdf", "pptx") else ""
+        return "", f"문서에서 텍스트를 찾지 못했습니다{hint}."
+    return text, ""
 
 def image_to_base64(file):
     file.seek(0)
@@ -2397,31 +2443,35 @@ with st.sidebar:
     rag_docs = list_rag_docs(rag_username)
 
     rag_upload = st.file_uploader(
-        "문서 인덱싱 (PDF / DOCX / TXT)",
-        type=["pdf", "docx", "txt"],
+        "문서 인덱싱 (PDF / DOCX / PPTX / TXT)",
+        type=RAG_FILE_TYPES,
         key="rag_uploader",
         label_visibility="collapsed",
     )
+    st.caption("지원 형식: PDF · DOCX · PPTX · TXT")
+
+    # 인덱싱 결과는 rerun 후에도 보이도록 세션에 보관
+    rag_result = st.session_state.pop("rag_index_result", None)
+    if rag_result:
+        level, msg = rag_result
+        (st.success if level == "success" else st.error)(msg)
 
     if rag_upload and not st.session_state.rag_indexing:
         if st.button("인덱싱 시작", use_container_width=True):
             st.session_state.rag_indexing = True
-            with st.spinner(f"'{rag_upload.name}' 임베딩 중..."):
-                ext = rag_upload.name.split(".")[-1].lower()
-                if ext == "pdf":
-                    raw_text = read_pdf(rag_upload)
-                elif ext == "docx":
-                    raw_text = read_docx(rag_upload)
-                else:
-                    raw_text = read_txt(rag_upload)
-
-                if raw_text and not raw_text.startswith("["):
-                    doc_id = hashlib.md5(f"{rag_username}{rag_upload.name}".encode()).hexdigest()
-                    n = index_document(rag_username, doc_id, rag_upload.name, raw_text)
-                    st.success(f"완료: {n}개 청크 저장됨")
-                else:
-                    st.error("문서 읽기 실패")
-            st.session_state.rag_indexing = False
+            try:
+                with st.spinner(f"'{rag_upload.name}' 임베딩 중..."):
+                    raw_text, read_error = extract_text_for_rag(rag_upload)
+                    if read_error:
+                        st.session_state.rag_index_result = ("error", f"문서 읽기 실패: {read_error}")
+                    else:
+                        doc_id = hashlib.md5(f"{rag_username}{rag_upload.name}".encode()).hexdigest()
+                        n = index_document(rag_username, doc_id, rag_upload.name, raw_text)
+                        st.session_state.rag_index_result = ("success", f"'{rag_upload.name}' 완료: {n}개 청크 저장됨")
+            except Exception as e:
+                st.session_state.rag_index_result = ("error", f"인덱싱 중 오류: {e}")
+            finally:
+                st.session_state.rag_indexing = False
             st.rerun()
 
     if rag_docs:
