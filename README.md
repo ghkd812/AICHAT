@@ -23,6 +23,9 @@ OpenAI API 기반으로 구축되었으며 Streamlit으로 웹 UI를 제공합�
 | `gpt-4o-mini` | 빠르고 저렴한 범용 모델 |
 | `gpt-4.1-mini` | 균형잡힌 성능 (기본값) |
 | `gpt-4.1` | 고성능 범용 모델 |
+| `gpt-5.4` | GPT-5 계열 범용 모델 |
+| `gpt-6.2-sol` | 최신 모델, 성능·비용 균형 (추론 강도 조절, 스트리밍) |
+| `gpt-6.2-astra` | 최신 최고 성능 모델 (추론 강도 조절, 스트리밍) |
 | `o4-mini` / `o3` | 복잡한 추론이 필요한 작업용 (추론 모델) |
 
 - 답변 길이 조절: 짧게 / 보통 / 자세히
@@ -78,7 +81,7 @@ OpenAI API 기반으로 구축되었으며 Streamlit으로 웹 UI를 제공합�
 | 항목 | 내용 |
 |------|------|
 | UI 프레임워크 | Streamlit |
-| AI API | OpenAI (GPT-4.1, o4-mini, o3, DALL-E) |
+| AI API | OpenAI (GPT-6.2, GPT-4.1, o4-mini, o3, gpt-image-1) |
 | 검색 | Naver Search API, OpenAI Web Search |
 | DB | MongoDB Atlas (Vector Search 포함) |
 | 인증 | SHA-256 해시 / users.json |

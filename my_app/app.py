@@ -358,15 +358,30 @@ MODEL_PRICING = {
     "gpt-4o-mini":  {"input": 0.150,  "output": 0.600},
     "gpt-4.1-mini": {"input": 0.400,  "output": 1.600},
     "gpt-4.1":      {"input": 2.000,  "output": 8.000},
-    "gpt-5.4":      {"input": 3.000,  "output": 15.000},
+    "gpt-5.4":      {"input": 2.500,  "output": 15.000},
+    # GPT-6 계열 (추론 지원, reasoning tokens은 output 단가 적용)
+    "gpt-6.2-sol":   {"input": 2.000,  "output": 10.000},
+    "gpt-6.2-astra": {"input": 8.000,  "output": 40.000},
     # 추론 모델 (reasoning tokens은 output 단가 적용)
     "o4-mini":      {"input": 1.100,  "output": 4.400},
-    "o3":           {"input": 10.000, "output": 40.000},
+    "o3":           {"input": 2.000,  "output": 8.000},
 }
 KRW_PER_USD = 1380
 
 # 추론 모델 집합
 REASONING_MODELS = {"o4-mini", "o3"}
+
+# Responses API 스트리밍 + reasoning.effort 를 지원하는 최신 모델
+STREAMING_REASONING_MODELS = {"gpt-6.2-sol", "gpt-6.2-astra"}
+
+REASONING_EFFORT_OPTIONS = {
+    "default": ["low", "medium", "high"],
+    "gpt6": ["low", "medium", "high", "xhigh", "max"],
+}
+REASONING_EFFORT_LABELS = {
+    "low": "빠름 (low)", "medium": "균형 (medium)", "high": "깊게 (high)",
+    "xhigh": "매우 깊게 (xhigh)", "max": "최대 (max)",
+}
 
 # ---------------------------------
 # 여권/비자 전용 시스템 프롬프트
@@ -400,6 +415,22 @@ PASSPORT_SYSTEM_PROMPT = """\
 
 def is_reasoning_model(model: str) -> bool:
     return model in REASONING_MODELS
+
+def is_streaming_reasoning_model(model: str) -> bool:
+    return model in STREAMING_REASONING_MODELS
+
+def supports_reasoning_effort(model: str) -> bool:
+    return is_reasoning_model(model) or is_streaming_reasoning_model(model)
+
+def reasoning_effort_options(model: str) -> list:
+    key = "gpt6" if is_streaming_reasoning_model(model) else "default"
+    return REASONING_EFFORT_OPTIONS[key]
+
+def reasoning_kwargs(model: str, effort: str) -> dict:
+    """Responses API 호출에 붙일 reasoning 파라미터 (지원 모델만)."""
+    if is_streaming_reasoning_model(model) and effort in reasoning_effort_options(model):
+        return {"reasoning": {"effort": effort}}
+    return {}
 
 def calc_usage_display(model: str, input_tokens: int, output_tokens: int,
                        reasoning_tokens: int = 0) -> str:
@@ -1045,8 +1076,8 @@ def detect_image_generation_mode(query: str) -> str:
         return "cafe_poster"
     return "general"
 
-def build_image_generation_spec(user_query: str, base_prompt: str) -> dict:
-    mode = detect_image_generation_mode(user_query)
+def build_image_generation_spec(user_query: str, base_prompt: str, mode: str = None) -> dict:
+    mode = mode or detect_image_generation_mode(user_query)
     if mode == "cafe_menu":
         enhanced_prompt = (
             f"{base_prompt}\n\n"
@@ -1066,6 +1097,158 @@ def build_image_generation_spec(user_query: str, base_prompt: str) -> dict:
         return {"mode": mode, "prompt": enhanced_prompt, "size": "1024x1536", "quality": "high"}
 
     return {"mode": mode, "prompt": base_prompt, "size": "1024x1024", "quality": "medium"}
+
+# ---------------------------------
+# LLM 기반 요청 라우팅
+# ---------------------------------
+ROUTER_MODEL = "gpt-4o-mini"
+ROUTER_HISTORY_TURNS = 4
+ROUTER_HISTORY_CHARS = 300
+
+ROUTER_SYSTEM_PROMPT = """\
+너는 AI 어시스턴트 앞단의 요청 분류기다. 사용자의 마지막 메시지(와 직전 대화 맥락)를 보고 어떻게 처리할지 결정한다.
+
+[intent]
+- "image_generation": 사용자가 새 이미지(그림, 일러스트, 포스터, 로고, 배너, 메뉴판 이미지 등)를 '만들어/그려' 달라는 경우만.
+  · 이미지를 '찾아/보여' 달라는 요청은 image_generation이 아니다(검색).
+  · 첨부 이미지를 보고 HTML/CSS/코드/화면을 만들어 달라는 요청은 "chat"이다.
+  · 이미지 설명·분석·OCR 요청도 "chat"이다.
+- "chat": 그 외 전부.
+
+[needs_search] — 모델 내부 지식만으로 정확히 답하기 어려운 경우에만 true.
+- true: 최신 뉴스/이슈, 주가·환율·날씨·시세, 특정 장소·맛집·여행지 추천, 최근 출시·일정·가격, 실제 후기/리뷰, 특정 실존 업체·제품의 현재 정보.
+- false: 일반 지식, 개념 설명, 코딩, 번역, 요약, 글쓰기, 첨부 파일/문서 분석, 업무 문서 작성, 잡담.
+  "왜", "어떻게", "알려줘" 같은 표현만으로 검색이 필요하다고 판단하지 마라.
+
+[검색 소스] needs_search가 false면 모두 false.
+- use_local: 장소/맛집/카페/숙소/관광지 등 위치 기반 정보.
+- use_naver_news: 국내 뉴스, 이슈, 여론, 리뷰/후기.
+- use_naver_web: 국내 블로그/웹문서가 도움이 되는 일반 정보, 추천, 비교.
+- use_openai_web: 최신성이 중요한 정보(뉴스, 시세, 발표, 출시, 해외 정보).
+- wants_images: 장소 분위기/메뉴/외관 등 사진이 답변에 도움이 될 때, 또는 사진을 보여 달라고 할 때.
+
+[search_query] 검색엔진에 넣을 짧은 한국어 키워드(대화 맥락의 대명사를 실제 대상으로 치환). 검색이 없으면 "".
+[image_search_query] 이미지 검색용 키워드. wants_images가 false면 "".
+
+[image_prompt] intent가 image_generation일 때, 생성할 이미지를 구체적으로 묘사한 프롬프트("만들어줘" 같은 요청 표현 제거). 아니면 "".
+[image_mode] image_generation일 때: 카페 메뉴판이면 "cafe_menu", 카페/음료 홍보 포스터면 "cafe_poster", 그 외 "general". 아니면 "general".
+"""
+
+ROUTER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "intent": {"type": "string", "enum": ["chat", "image_generation"]},
+        "needs_search": {"type": "boolean"},
+        "use_local": {"type": "boolean"},
+        "use_naver_news": {"type": "boolean"},
+        "use_naver_web": {"type": "boolean"},
+        "use_openai_web": {"type": "boolean"},
+        "wants_images": {"type": "boolean"},
+        "search_query": {"type": "string"},
+        "image_search_query": {"type": "string"},
+        "image_prompt": {"type": "string"},
+        "image_mode": {"type": "string", "enum": ["general", "cafe_menu", "cafe_poster"]},
+    },
+    "required": [
+        "intent", "needs_search", "use_local", "use_naver_news", "use_naver_web",
+        "use_openai_web", "wants_images", "search_query", "image_search_query",
+        "image_prompt", "image_mode",
+    ],
+    "additionalProperties": False,
+}
+
+SEARCH_SOURCE_LABELS = [
+    ("use_local", "네이버 로컬"),
+    ("use_naver_news", "네이버 뉴스"),
+    ("use_naver_web", "네이버 웹"),
+    ("use_openai_web", "OpenAI 웹검색"),
+    ("wants_images", "네이버 이미지"),
+]
+
+def _search_mode_labels(plan: dict) -> list:
+    return [label for key, label in SEARCH_SOURCE_LABELS if plan.get(key)] or ["일반 응답"]
+
+def _format_router_history(history: list) -> str:
+    lines = []
+    for msg in (history or [])[-ROUTER_HISTORY_TURNS:]:
+        content = msg.get("content", "")
+        if isinstance(content, list):
+            content = " ".join(
+                str(part.get("text", "")) for part in content if isinstance(part, dict)
+            )
+        content = str(content).strip().replace("\n", " ")
+        if len(content) > ROUTER_HISTORY_CHARS:
+            content = content[:ROUTER_HISTORY_CHARS] + "…"
+        if content:
+            lines.append(f"{msg.get('role', 'user')}: {content}")
+    return "\n".join(lines)
+
+def _keyword_route(query: str) -> dict:
+    """LLM 라우터 실패 시 사용하는 기존 키워드 기반 분류."""
+    plan = build_search_plan(query)
+    is_image_gen = is_image_generation_request(query)
+    return {
+        "intent": "image_generation" if is_image_gen else "chat",
+        "needs_search": should_search_web(query),
+        "use_local": plan["use_local"],
+        "use_naver_news": plan["use_naver_news"],
+        "use_naver_web": plan["use_naver_web"],
+        "use_openai_web": plan["use_openai_web"],
+        "wants_images": plan["wants_images"],
+        "search_query": query,
+        "image_search_query": make_image_search_query(query),
+        "image_prompt": get_image_generation_prompt(query) if is_image_gen else "",
+        "image_mode": detect_image_generation_mode(query),
+        "source": "keyword",
+    }
+
+def route_request(query: str, history: list = None, has_image_attachment: bool = False) -> dict:
+    """사용자 요청을 LLM으로 분류해 이미지 생성 여부와 검색 계획을 결정한다."""
+    context = _format_router_history(history)
+    router_input = (
+        f"[직전 대화]\n{context or '(없음)'}\n\n"
+        f"[이미지 첨부 여부] {'있음' if has_image_attachment else '없음'}\n\n"
+        f"[사용자 마지막 메시지]\n{query}"
+    )
+    try:
+        resp = client.responses.create(
+            model=ROUTER_MODEL,
+            instructions=ROUTER_SYSTEM_PROMPT,
+            input=router_input,
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": "request_route",
+                    "schema": ROUTER_SCHEMA,
+                    "strict": True,
+                }
+            },
+            temperature=0,
+            max_output_tokens=400,
+        )
+        route = json.loads(resp.output_text)
+        route["source"] = "llm"
+    except Exception as e:
+        print(f"[router] LLM 분류 실패, 키워드 분류로 대체: {e}")
+        return _keyword_route(query)
+
+    if not route.get("needs_search"):
+        for key, _ in SEARCH_SOURCE_LABELS:
+            route[key] = False
+    route["search_query"] = (route.get("search_query") or "").strip() or query
+    route["image_search_query"] = (route.get("image_search_query") or "").strip() or route["search_query"]
+    route["image_prompt"] = (route.get("image_prompt") or "").strip() or query
+    return route
+
+def build_search_plan_from_route(route: dict, force_search: bool = False) -> dict:
+    plan = {key: bool(route.get(key)) for key, _ in SEARCH_SOURCE_LABELS}
+    if force_search and not any(plan.values()):
+        # '항상 검색' 모드인데 라우터가 검색 불필요로 판단한 경우 기본 웹문서 검색
+        plan["use_naver_web"] = True
+    plan["search_query"] = route.get("search_query", "")
+    plan["image_search_query"] = route.get("image_search_query", "")
+    plan["mode_labels"] = _search_mode_labels(plan)
+    return plan
 
 # ---------------------------------
 # 네이버 검색
@@ -1437,8 +1620,10 @@ def _extract_usage(response) -> tuple[int, int]:
     except Exception:
         return 0, 0
 
-def run_openai_web_search(model_name: str, instructions: str, history_for_model: list, user_content: list):
+def run_openai_web_search(model_name: str, instructions: str, history_for_model: list, user_content: list,
+                          reasoning_effort: str = "medium"):
     common_kwargs = dict(
+        **reasoning_kwargs(model_name, reasoning_effort),
         model=model_name,
         instructions=instructions,
         input=[
@@ -2136,7 +2321,7 @@ with st.sidebar:
     st.divider()
     st.header("답변 설정")
 
-    _model_opts = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1", "gpt-5.4", "o4-mini", "o3"]
+    _model_opts = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1", "gpt-5.4", "gpt-6.2-sol", "gpt-6.2-astra", "o4-mini", "o3"]
     if st.session_state.model_name not in _model_opts:
         st.session_state.model_name = "gpt-4.1-mini"
     st.session_state.model_name = st.selectbox(
@@ -2147,17 +2332,22 @@ with st.sidebar:
             "gpt-4.1-mini": "GPT-4.1 mini",
             "gpt-4.1":      "GPT-4.1",
             "gpt-5.4":      "GPT-5.4",
+            "gpt-6.2-sol":   "GPT-6.2 Sol ✨ 최신 (균형)",
+            "gpt-6.2-astra": "GPT-6.2 Astra ✨ 최신 (최고 성능)",
             "o4-mini":      "o4-mini 🧠 추론",
             "o3":           "o3 🧠 추론 (고성능)",
         }.get(m, m)
     )
 
-    if is_reasoning_model(st.session_state.model_name):
+    if supports_reasoning_effort(st.session_state.model_name):
+        _effort_opts = reasoning_effort_options(st.session_state.model_name)
+        if st.session_state.reasoning_effort not in _effort_opts:
+            st.session_state.reasoning_effort = "medium"
         st.session_state.reasoning_effort = st.select_slider(
             "추론 강도",
-            options=["low", "medium", "high"],
+            options=_effort_opts,
             value=st.session_state.reasoning_effort,
-            format_func=lambda v: {"low": "빠름 (low)", "medium": "균형 (medium)", "high": "깊게 (high)"}.get(v, v)
+            format_func=lambda v: REASONING_EFFORT_LABELS.get(v, v)
         )
         st.caption("강도가 높을수록 더 깊이 생각하지만 시간이 걸립니다.")
 
@@ -2643,9 +2833,17 @@ if has_chat_submission:
                     "content": msg["content"]
                 })
 
-            if is_image_generation_request(submitted_text) and not should_prioritize_code_preview(submitted_text, chat_input_files):
-                image_prompt = get_image_generation_prompt(submitted_text)
-                image_spec = build_image_generation_spec(submitted_text, image_prompt)
+            has_image_attachment = bool(image_inputs) or any(
+                str(getattr(f, "type", "")).lower().startswith("image/")
+                for f in (chat_input_files or [])
+            )
+            placeholder.caption("🔀 요청 분석 중...")
+            route = route_request(submitted_text, history_for_model, has_image_attachment)
+            placeholder.empty()
+
+            if route["intent"] == "image_generation" and not should_prioritize_code_preview(submitted_text, chat_input_files):
+                image_prompt = route["image_prompt"]
+                image_spec = build_image_generation_spec(submitted_text, image_prompt, mode=route["image_mode"])
                 placeholder.info("🎨 이미지 생성 중입니다... 잠시만 기다려주세요.")
                 generated_images = generate_openai_image(
                     image_spec["prompt"],
@@ -2668,13 +2866,18 @@ if has_chat_submission:
                 st.session_state.last_generated_images = []
                 st.session_state.last_generated_prompt = ""
 
+                force_search = False
                 if st.session_state.use_web_search:
                     if st.session_state.auto_search_only:
-                        do_search = should_search_web(submitted_text)
+                        do_search = route["needs_search"]
                     else:
-                        do_search = True
+                        do_search = force_search = True
 
-                search_plan = build_search_plan(submitted_text) if do_search else {"mode_labels": ["일반 응답"]}
+                search_plan = (
+                    build_search_plan_from_route(route, force_search=force_search)
+                    if do_search else {"mode_labels": ["일반 응답"]}
+                )
+                search_query = search_plan.get("search_query") or submitted_text
 
                 # RAG 검색
                 rag_context = ""
@@ -2704,7 +2907,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 """
 
                 if do_search and search_plan.get("use_local"):
-                    naver_results_map["local"] = naver_search(submitted_text, search_type="local", display=5)
+                    naver_results_map["local"] = naver_search(search_query, search_type="local", display=5)
                     user_text += f"""
 
 네이버 장소 검색 결과:
@@ -2712,7 +2915,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 """
 
                 if do_search and search_plan.get("use_naver_news"):
-                    naver_results_map["news"] = naver_search(submitted_text, search_type="news", display=4)
+                    naver_results_map["news"] = naver_search(search_query, search_type="news", display=4)
                     user_text += f"""
 
 네이버 뉴스 검색 결과:
@@ -2720,7 +2923,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 """
 
                 if do_search and search_plan.get("use_naver_web"):
-                    naver_results_map["web"] = naver_search(submitted_text, search_type="webkr", display=4)
+                    naver_results_map["web"] = naver_search(search_query, search_type="webkr", display=4)
                     user_text += f"""
 
 네이버 웹문서 검색 결과:
@@ -2728,7 +2931,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 """
 
                 if do_search and st.session_state.show_search_images and search_plan.get("wants_images"):
-                    naver_results_map["image"] = naver_image_search(make_image_search_query(submitted_text), display=6)
+                    naver_results_map["image"] = naver_image_search(search_plan.get("image_search_query") or make_image_search_query(submitted_text), display=6)
                     user_text += f"""
 
 네이버 이미지 검색 결과:
@@ -2756,7 +2959,8 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                             current_agent_role
                         ),
                         history_for_model=history_for_model,
-                        user_content=user_content
+                        user_content=user_content,
+                        reasoning_effort=st.session_state.reasoning_effort,
                     )
                     placeholder.markdown(full_text)
                 elif is_reasoning_model(st.session_state.model_name):
@@ -2822,6 +3026,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                     st.caption(f"🧠 추론 완료 ({elapsed:.1f}초) · 추론 토큰 {usage_reasoning_tokens:,}")
                 else:
                     stream = client.responses.create(
+                        **reasoning_kwargs(st.session_state.model_name, st.session_state.reasoning_effort),
                         model=st.session_state.model_name,
                         input=[
                             {
@@ -2837,6 +3042,9 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                         stream=True
                     )
 
+                    if is_streaming_reasoning_model(st.session_state.model_name):
+                        placeholder.markdown("🧠 **생각하는 중...**")
+
                     for event in stream:
                         if st.session_state.stop_generation:
                             full_text += "\n\n(사용자 요청으로 응답 생성을 중단했습니다.)"
@@ -2848,6 +3056,9 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                             try:
                                 usage_input_tokens = event.response.usage.input_tokens or 0
                                 usage_output_tokens = event.response.usage.output_tokens or 0
+                                usage_reasoning_tokens = getattr(
+                                    event.response.usage.output_tokens_details, "reasoning_tokens", 0
+                                ) or 0
                             except Exception:
                                 pass
                             break
