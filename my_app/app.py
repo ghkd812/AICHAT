@@ -35,15 +35,21 @@ st.markdown("""
 
 :root {
     --c-bg: #ffffff;
-    --c-side: #fafafa;
-    --c-line: #e6e6e6;
-    --c-text: #1f1f1f;
-    --c-muted: #6f6f6f;
-    --c-hover: #efefef;
-    --c-active: #e8e8e8;
+    --c-side: #f7f7f8;
+    --c-line: #e3e3e6;
+    --c-line-strong: #d4d4d8;
+    --c-text: #18181b;
+    --c-muted: #63636b;
+    --c-hover: #ececef;
+    --c-active: #e8ecf7;
+    --c-active-text: #1e3f8f;
+    --c-accent: #2b59c3;
+    --c-accent-soft: #eef2fb;
+    --c-mark: #fff3c4;
+    --c-panel: #fafafb;
 }
 
-/* ── 기본 ── */
+/* ── 기본: 글자 13px(theme.baseFontSize), 여백 축소 ── */
 .stApp { background: var(--c-bg); color: var(--c-text); }
 [data-testid="stMarkdownContainer"], .stApp button p, .stApp textarea, .stApp input, .stApp label {
     font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Malgun Gothic', sans-serif !important;
@@ -54,136 +60,209 @@ header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
 header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] * { pointer-events: auto; }
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"],
 [data-testid="stDecoration"] { display: none !important; }
-.block-container { max-width: 900px !important; padding-top: 1.2rem; padding-bottom: 7rem; }
+.block-container { max-width: 980px !important; padding-top: 0.5rem !important; padding-bottom: 5.5rem !important; }
 h1, h2, h3, h4 { color: var(--c-text) !important; }
+[data-testid="stMarkdownContainer"] p { margin-bottom: 0.45rem; }
 
-/* ── 상단 헤더 ── */
+/* ── ⑤ 상단 고정 바: 경로 · 모델 · 답변 길이 · 설정 / 도구 · 작업 모드 ── */
+/* Streamlit은 컨테이너를 같은 높이의 래퍼로 감싸므로, 고정은 래퍼에 건다 */
+[data-testid="stLayoutWrapper"]:has(> .st-key-app_header),
+[data-testid="stElementContainer"]:has(> .st-key-app_header) { position: sticky; top: 0; z-index: 990; }
 .st-key-app_header {
-    border-bottom: 1px solid var(--c-line);
-    padding-bottom: 6px;
-    margin-bottom: 6px;
+    background: #fff; border: 1px solid var(--c-line); border-radius: 12px;
+    padding: 6px 10px 0; gap: 0.3rem !important;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.05);
 }
-.app-brand { font-size: 1.2rem; font-weight: 700; color: #444; display: flex; align-items: center; gap: 8px; }
-.st-key-app_header [data-testid="stCaptionContainer"] { margin-top: -6px; }
-.st-key-app_header [data-testid="stPopover"] { display: flex; justify-content: flex-end; }
-.st-key-app_header [data-testid="stPopover"] button {
-    border: none !important; background: transparent !important; color: var(--c-muted) !important;
+.st-key-app_header [data-testid="stHorizontalBlock"] { gap: 0.5rem; align-items: center; }
+.st-key-app_header [data-testid="stMarkdownContainer"] p { margin: 0; }
+.crumb-muted { color: var(--c-muted); font-size: 0.85rem; }
+.crumb-title { font-weight: 700; font-size: 1.05rem; }
+.st-key-header_model [data-baseweb="select"] > div { min-height: 30px; font-size: 0.9rem; }
+.st-key-header_length [data-testid="stButtonGroup"] button { min-height: 30px; padding: 0 10px; }
+.st-key-header_cfg [data-testid="stPopover"] button { min-height: 30px; }
+.st-key-header_tools {
+    background: var(--c-panel); border-top: 1px solid #f0f0f2;
+    margin: 2px -10px 0; width: calc(100% + 20px); box-sizing: border-box;
+    padding: 5px 10px 6px; border-radius: 0 0 12px 12px;
 }
-.st-key-app_header [data-testid="stPopover"] button:hover { background: var(--c-hover) !important; }
+.bar-label { font-size: 0.8rem; font-weight: 700; color: #52525b; white-space: nowrap; }
+.st-key-tool_pills button[data-variant="pills"] {
+    border: 1px solid var(--c-line-strong) !important; background: #fff !important; color: #3f3f46 !important;
+    min-height: 28px;
+}
+.st-key-tool_pills button[data-variant="pills"][data-selected="true"] {
+    border-color: var(--c-accent) !important; background: var(--c-accent) !important; color: #fff !important;
+}
+.st-key-tool_pills button[data-variant="pills"][data-selected="true"] * { color: #fff !important; font-weight: 700; }
+.st-key-tb_clear_mode button {
+    border: 1.5px solid var(--c-accent) !important; background: var(--c-accent-soft) !important;
+    color: var(--c-accent) !important; border-radius: 999px !important; min-height: 28px; padding: 0 10px !important;
+}
+.st-key-tb_clear_mode button * { color: var(--c-accent) !important; font-weight: 700; }
 
-/* ── 사이드바 ── */
+/* ── 사이드바 (항목 높이 34→28px) ── */
 section[data-testid="stSidebar"] { background: var(--c-side) !important; border-right: 1px solid var(--c-line); }
-section[data-testid="stSidebar"][aria-expanded="true"] { width: 280px !important; min-width: 280px !important; }
+section[data-testid="stSidebar"][aria-expanded="true"] { width: 264px !important; min-width: 264px !important; }
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.1rem; }
-section[data-testid="stSidebar"] hr { margin: 0.7rem 0; border-color: var(--c-line); }
-.sb-label { font-size: 0.8rem; color: var(--c-muted); padding: 4px 6px 2px; }
+section[data-testid="stSidebar"] hr { margin: 0.5rem 0; border-color: var(--c-line); }
+[data-testid="stSidebarHeader"] { padding-bottom: 0; height: 2.6rem; }
+.sb-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; color: #3f3f46; padding: 0 6px 4px; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-sb_top) { position: sticky; top: 0; z-index: 5; }
+.st-key-sb_top {
+    background: var(--c-side);
+    padding-bottom: 8px; border-bottom: 1px solid var(--c-line); margin-bottom: 4px; gap: 0.35rem !important;
+}
+/* ③ 새 대화: 채운 강조색 */
+.st-key-sb_new_chat button {
+    background: var(--c-accent) !important; border: 0 !important; color: #fff !important;
+    min-height: 36px; justify-content: center !important; border-radius: 9px !important;
+}
+.st-key-sb_new_chat button * { color: #fff !important; font-weight: 700 !important; }
+.st-key-sb_new_chat button:hover { filter: brightness(1.08); }
+.st-key-sb_filter_text input { padding: 4px 8px; font-size: 0.9rem; }
+.st-key-sb_filter_period button[data-variant="pills"] { min-height: 24px; padding: 0 8px; font-size: 0.82rem; }
+.st-key-sb_filter_period button[data-variant="pills"][data-selected="true"] {
+    background: #18181b !important; border-color: #18181b !important; color: #fff !important;
+}
+.st-key-sb_filter_period button[data-variant="pills"][data-selected="true"] * { color: #fff !important; font-weight: 700; }
 
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"],
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 5px 8px;
-    min-height: 34px;
-    border-radius: 8px;
-    color: var(--c-text) !important;
-    border: none !important;
-    background: transparent;
+    width: 100%; justify-content: flex-start; padding: 3px 8px; min-height: 28px; border-radius: 7px;
+    color: var(--c-text) !important; border: none !important; background: transparent;
 }
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"] > div,
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] > div { justify-content: flex-start; }
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"] p,
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] p {
-    font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+    font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
 }
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"]:hover { background: var(--c-hover) !important; }
+/* 선택된 대화/프로젝트: 연한 강조 배경 + 굵게 */
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] { background: var(--c-active) !important; }
-section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
-    width: 100%; justify-content: flex-start; background: #fff; border: 1px solid var(--c-line);
-    border-radius: 10px; min-height: 40px; color: var(--c-text);
-}
-section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover { border-color: #c8c8c8; background: #fff; }
-/* 최근 대화: 작은 글씨 + 삭제 아이콘은 은은하게 */
-[class*="st-key-chatrow_"] [data-testid="stHorizontalBlock"] { gap: 0; align-items: center; }
-[class*="st-key-chatrow_"] button p { font-size: 0.84rem !important; color: #444; }
-[class*="st-key-chatdel_"] button { opacity: 0.25; min-height: 30px !important; padding: 2px 6px !important; justify-content: center !important; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] * { color: var(--c-active-text) !important; font-weight: 700; }
+/* ⑥ 섹션 접기 버튼 */
+[class*="st-key-sb_toggle_"] button p { font-size: 0.82rem !important; font-weight: 700; color: #52525b !important; }
+.st-key-sb_proj_head [data-testid="stHorizontalBlock"] { gap: 0; align-items: center; flex-wrap: nowrap; }
+.st-key-sb_new_project button { min-height: 24px !important; padding: 0 6px !important; justify-content: center !important; }
+[class*="st-key-chatrow_"] [data-testid="stHorizontalBlock"] { gap: 0; align-items: center; flex-wrap: nowrap; }
+[class*="st-key-chatrow_"] button p { font-size: 0.9rem !important; color: #3f3f46; }
+[class*="st-key-chatdel_"] button { opacity: 0.25; min-height: 26px !important; padding: 2px 6px !important; justify-content: center !important; }
 [class*="st-key-chatdel_"] button:hover { opacity: 1; }
-[class*="st-key-projkids_"] { padding-left: 16px; border-left: 1px solid var(--c-line); margin-left: 14px; }
-.st-key-sb_new_project button { min-height: 26px !important; padding: 0 6px !important; justify-content: center !important; }
+[class*="st-key-projkids_"] { padding-left: 10px; border-left: 1px solid var(--c-line-strong); margin-left: 14px; }
 
 /* ── 홈(빈 대화) ── */
-.st-key-hero_project { margin-top: 6vh; }
+.st-key-hero_project { margin-top: 4vh; }
 .st-key-hero_project [data-testid="stCaptionContainer"] { text-align: center; }
-.hero-title { text-align: center; font-size: 1.45rem; font-weight: 700; margin-top: 2vh; color: var(--c-text); }
-.hero-sub { text-align: center; color: var(--c-muted); margin: 6px 0 18px; }
-.input-hint { text-align: center; color: var(--c-muted); font-size: 0.85rem; margin-top: 6px; }
-.st-key-quick_actions [data-testid="stHorizontalBlock"] { gap: 0.6rem; }
+.hero-title { text-align: center; font-size: 1.45rem; font-weight: 700; margin-top: 3vh; color: var(--c-text); }
+.hero-sub { text-align: center; color: var(--c-muted); margin: 4px 0 14px; }
+.input-hint { text-align: center; color: var(--c-muted); font-size: 0.82rem; margin-top: 4px; }
+.st-key-quick_actions [data-testid="stHorizontalBlock"] { gap: 0.5rem; }
 .st-key-quick_actions button {
-    min-height: 64px; width: 100%;
-    justify-content: flex-start; align-items: flex-start;
-    border: 1px solid var(--c-line) !important; border-radius: 12px !important;
-    background: #fff !important; padding: 10px 14px !important; color: var(--c-text) !important;
+    min-height: 52px; width: 100%; justify-content: flex-start; align-items: flex-start;
+    border: 1px solid var(--c-line) !important; border-radius: 11px !important;
+    background: #fff !important; padding: 8px 12px !important; color: var(--c-text) !important;
 }
 .st-key-quick_actions button > div { width: 100%; justify-content: flex-start; }
 .st-key-quick_actions button span[data-has-shortcut] {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%;
 }
-.st-key-quick_actions button [data-testid="stIconMaterial"] { font-size: 1.15rem; }
-.st-key-quick_actions button p { font-size: 0.9rem; }
-.st-key-quick_actions button:hover { border-color: #bdbdbd !important; background: #fcfcfc !important; }
-.st-key-quick_actions button[data-testid="stBaseButton-primary"] { border: 1.5px solid #1f1f1f !important; }
-.st-key-quick_actions button[data-testid="stBaseButton-primary"] * { color: var(--c-text) !important; }
+.st-key-quick_actions button [data-testid="stIconMaterial"] { font-size: 1.15rem; color: #3f3f46; }
+.st-key-quick_actions button p { font-size: 0.95rem; font-weight: 500; }
+.st-key-quick_actions button:hover { border-color: #b8b8be !important; background: var(--c-panel) !important; }
+.st-key-quick_actions button[data-testid="stBaseButton-primary"] {
+    border: 1.5px solid var(--c-accent) !important; background: var(--c-accent-soft) !important;
+}
+.st-key-quick_actions button[data-testid="stBaseButton-primary"] * { color: var(--c-accent) !important; font-weight: 700; }
 
 /* ── 입력창 ── */
 [data-testid="stChatInput"] {
-    border: 1px solid var(--c-line) !important; border-radius: 18px !important;
-    background: #fff !important; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    border: 1.5px solid var(--c-line-strong) !important; border-radius: 14px !important;
+    background: #fff !important; box-shadow: 0 1px 6px rgba(0,0,0,0.04);
 }
+[data-testid="stChatInput"]:focus-within { border-color: var(--c-accent) !important; }
 [data-testid="stChatInput"] textarea { background: transparent !important; color: var(--c-text) !important; }
-[data-testid="stChatInputSubmitButton"] { background: #1f1f1f !important; color: #fff !important; border-radius: 999px !important; }
+[data-testid="stChatInputSubmitButton"] { background: var(--c-accent) !important; color: #fff !important; border-radius: 999px !important; }
 [data-testid="stBottom"] > div { background: #fff !important; }
-.st-key-tool_bar [data-testid="stHorizontalBlock"] { align-items: center; }
-.st-key-tool_bar button p { font-size: 0.82rem; }
-.st-key-tool_pills button[data-variant="pills"] {
-    border: 1px solid var(--c-line) !important; background: #fff !important; color: var(--c-muted) !important;
-}
-.st-key-tool_pills button[data-variant="pills"][data-selected="true"] {
-    border-color: #1f1f1f !important; background: #1f1f1f !important; color: #fff !important;
-}
-.st-key-tool_pills button[data-variant="pills"][data-selected="true"] * { color: #fff !important; }
 
 /* ── 메시지 ── */
-[data-testid="stChatMessage"] { background: transparent; }
+[data-testid="stChatMessage"] { background: transparent; padding: 0.55rem 0.4rem; gap: 0.6rem; }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
     flex-direction: row-reverse; margin-left: auto; max-width: 80%;
-    background: #f4f4f4; border-radius: 18px; padding: 0.6rem 1rem;
+    background: #f1f1f3; border-radius: 14px; padding: 0.45rem 0.9rem;
 }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageAvatarUser"] { display: none; }
+/* ③ 답변의 핵심(굵게) = 형광펜 강조 */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) strong {
+    background: linear-gradient(transparent 58%, var(--c-mark) 58%); padding: 0 2px; font-weight: 700;
+}
+/* ④ 표: 테두리 + 머리글 배경 */
+[data-testid="stMarkdownContainer"] table { border-collapse: collapse; border: 1px solid var(--c-line); font-size: 0.95rem; }
+[data-testid="stMarkdownContainer"] th { background: #f4f4f6; font-weight: 700; color: #3f3f46; }
+[data-testid="stMarkdownContainer"] th, [data-testid="stMarkdownContainer"] td { padding: 5px 10px; border: 1px solid var(--c-line); }
+/* ④⑥ 접기 영역: 경계선 + 머리 배경 */
+[data-testid="stExpander"] details { border: 1px solid var(--c-line) !important; border-radius: 10px !important; background: #fff; }
+[data-testid="stExpander"] summary { background: var(--c-panel); border-radius: 10px; padding-top: 0.4rem; padding-bottom: 0.4rem; }
+[data-testid="stExpander"] details[open] summary { border-bottom: 1px solid var(--c-line); border-radius: 10px 10px 0 0; }
+[data-testid="stExpander"] summary p { font-weight: 600; font-size: 0.92rem; }
+.usage-line { font-size: 0.85rem; color: var(--c-muted); }
 
 /* ── 검색 결과 카드 ── */
-.result-card {
-    padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 12px;
-    background: #fff; margin-bottom: 10px;
-}
-.result-title { font-weight: 600; color: var(--c-text); margin-bottom: 6px; font-size: 0.97rem; }
-.result-meta { color: #555; font-size: 0.93rem; line-height: 1.55; }
-.result-meta a { color: #2563eb; text-decoration: none; }
+.result-card { padding: 10px 12px; border: 1px solid var(--c-line); border-radius: 10px; background: #fff; margin-bottom: 8px; }
+.result-title { font-weight: 600; color: var(--c-text); margin-bottom: 4px; font-size: 0.97rem; }
+.result-meta { color: #555; font-size: 0.93rem; line-height: 1.5; }
+.result-meta a { color: var(--c-accent); text-decoration: none; }
 .result-meta a:hover { text-decoration: underline; }
-
-/* ── 검색 요약 배지 ── */
-.search-summary { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--c-line); background: #fafafa; margin-bottom: 12px; }
+.search-summary { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-panel); margin-bottom: 8px; }
 .search-badge {
-    display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; background: #efefef;
-    color: #444; font-size: 0.8rem; font-weight: 600; margin-right: 0.35rem; margin-bottom: 0.35rem;
+    display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--c-accent-soft);
+    color: var(--c-active-text); font-size: 0.8rem; font-weight: 600; margin-right: 0.3rem; margin-bottom: 0.3rem;
 }
-
-/* ── 이미지 카드 ── */
-.image-card { border: 1px solid var(--c-line); border-radius: 14px; overflow: hidden; background: #fff; margin-bottom: 14px; }
-.image-card-meta { padding: 12px 14px 14px; }
+.image-card { border: 1px solid var(--c-line); border-radius: 12px; overflow: hidden; background: #fff; margin-bottom: 10px; }
+.image-card-meta { padding: 10px 12px 12px; }
 .image-card-title { font-weight: 600; color: var(--c-text); margin-bottom: 4px; line-height: 1.4; }
-.image-card-sub { color: var(--c-muted); font-size: 0.88rem; margin-bottom: 8px; }
+.image-card-sub { color: var(--c-muted); font-size: 0.88rem; margin-bottom: 6px; }
+.preview-wrap { border: 1px solid var(--c-line); border-radius: 10px; padding: 8px; background: var(--c-panel); margin-top: 6px; }
 
-/* ── 미리보기 ── */
-.preview-wrap { border: 1px solid var(--c-line); border-radius: 12px; padding: 10px; background: #fafafa; margin-top: 8px; }
+/* ── ⑦ 반응형 ── */
+/* 사이드바를 접으면 펼치기 버튼이 상단 바를 가리지 않게 */
+body:has(section[data-testid="stSidebar"][aria-expanded="false"]) .st-key-app_header { padding-left: 52px; }
+/* 좁은 화면에서도 가로로 유지해야 하는 줄 */
+.st-key-app_header [data-testid="stColumn"],
+.st-key-quick_actions [data-testid="stColumn"],
+[class*="st-key-chatrow_"] [data-testid="stColumn"],
+.st-key-sb_proj_head [data-testid="stColumn"] { min-width: 0 !important; }
+@media (max-width: 640px) {
+    .block-container { padding-left: 0.6rem !important; padding-right: 0.6rem !important; padding-top: 0.4rem !important; }
+    .st-key-app_header { padding-left: 52px; border-radius: 0 0 12px 12px; }
+    .st-key-header_row [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; row-gap: 4px; column-gap: 6px !important; }
+    .st-key-header_row [data-testid="stColumn"]:nth-child(1) { flex: 1 1 100% !important; width: 100% !important; }
+    .st-key-header_row [data-testid="stColumn"]:nth-child(1),
+    .st-key-header_row [data-testid="stColumn"]:nth-child(1) * { flex-shrink: 0 !important; }
+    .st-key-header_row [data-testid="stColumn"]:nth-child(1) { min-height: 22px; }
+    .st-key-header_row .crumb-title { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .st-key-header_row [data-testid="stColumn"]:nth-child(2) { flex: 1 1 0 !important; width: auto !important; }
+    .st-key-header_row [data-testid="stColumn"]:nth-child(3),
+    .st-key-header_row [data-testid="stColumn"]:nth-child(4) { flex: 0 0 auto !important; width: auto !important; }
+    .st-key-header_length [data-testid="stButtonGroup"] button { padding: 0 8px; min-height: 36px; }
+    .st-key-header_model [data-baseweb="select"] > div { min-height: 36px; }
+    .st-key-header_tools [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; row-gap: 4px; }
+    .st-key-header_tools [data-testid="stColumn"] { flex: 1 1 100% !important; width: 100% !important; }
+    .st-key-tool_pills [data-testid="stButtonGroup"] > div { flex-wrap: nowrap !important; overflow-x: auto; }
+    .st-key-tool_pills button[data-variant="pills"] { min-height: 36px; flex: none; }
+    .st-key-quick_actions [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+    .st-key-quick_actions [data-testid="stColumn"] { flex: 1 1 0 !important; width: auto !important; }
+    .st-key-quick_actions button { min-height: 60px; }
+    [class*="st-key-chatrow_"] [data-testid="stColumn"]:first-child,
+    .st-key-sb_proj_head [data-testid="stColumn"]:first-child { flex: 1 1 auto !important; width: auto !important; }
+    [class*="st-key-chatrow_"] [data-testid="stColumn"]:last-child,
+    .st-key-sb_proj_head [data-testid="stColumn"]:last-child { flex: 0 0 36px !important; width: 36px !important; }
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"],
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] { min-height: 40px; }
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { max-width: 92%; }
+    [data-testid="stChatInputSubmitButton"] { min-width: 40px; min-height: 40px; }
+    .hero-title { margin-top: 1vh; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -2024,7 +2103,12 @@ def list_chats(project_id=ALL_PROJECTS, limit: int = 0):
         cursor = cursor.limit(limit)
 
     return [
-        {"id": doc["chat_id"], "title": doc.get("title", "제목 없음"), "project_id": doc.get("project_id")}
+        {
+            "id": doc["chat_id"],
+            "title": doc.get("title", "제목 없음"),
+            "project_id": doc.get("project_id"),
+            "updated_at": doc.get("updated_at"),
+        }
         for doc in cursor
     ]
 
@@ -2204,6 +2288,12 @@ def build_system_prompt(answer_length: str, agent_role: str = "", extra_context:
 - CSS가 있으면 별도 ```css``` 블록으로 준다.
 - 필요한 경우 간단한 JS도 ```javascript``` 블록으로 준다.
 
+답변 구성:
+- 핵심 결론, 중요한 수치, 결정 사항은 **굵게** 표시한다 (한 답변에 2~4곳, 남발하지 않는다).
+- 답변이 길어지면(대략 8문장 이상이거나 표·목록이 여러 개) 맨 앞에 핵심 요약을 2~4문장으로 쓰고,
+  그 다음 줄에 정확히 `<!--details-->` 한 줄만 쓴 뒤, 그 아래에 세부 내용을 쓴다.
+- 짧은 답변이나 코드만 요청한 경우에는 `<!--details-->` 를 쓰지 않는다. 코드블록 안에는 절대 쓰지 않는다.
+
 파일과 다운로드:
 - PDF, 엑셀, 이미지 등 파일을 만들었다거나 다운로드 링크/버튼이 있다고 말하지 않는다.
 - 다운로드 버튼은 앱이 실제 파일을 만든 경우에만 화면에 따로 표시된다.
@@ -2293,6 +2383,18 @@ if "quick_mode" not in st.session_state:
 
 if "pending_submission" not in st.session_state:
     st.session_state.pending_submission = None
+
+if "sb_filter_period" not in st.session_state:
+    st.session_state.sb_filter_period = "전체"
+
+if "sb_filter_text" not in st.session_state:
+    st.session_state.sb_filter_text = ""
+
+if "sb_projects_open" not in st.session_state:
+    st.session_state.sb_projects_open = True
+
+if "sb_recent_open" not in st.session_state:
+    st.session_state.sb_recent_open = True
 
 if "deep_think" not in st.session_state:
     st.session_state.deep_think = False
@@ -2871,6 +2973,35 @@ def project_settings_dialog(project: dict):
 # ---------------------------------
 # 사이드바 (대화 처리 후 맨 마지막에 그려 새 대화/제목이 바로 반영되게 함)
 # ---------------------------------
+SIDEBAR_PERIODS = {"전체": None, "오늘": 0, "7일": 7}
+
+def chat_passes_filter(chat: dict) -> bool:
+    """사이드바 필터(제목 검색 · 기간)에 맞는 대화인지."""
+    keyword = (st.session_state.get("sb_filter_text") or "").strip().lower()
+    if keyword and keyword not in (chat.get("title") or "").lower():
+        return False
+    days = SIDEBAR_PERIODS.get(st.session_state.get("sb_filter_period") or "전체")
+    if days is None:
+        return True
+    updated = chat.get("updated_at")
+    if not isinstance(updated, datetime):
+        return False
+    now = datetime.utcnow()
+    if days == 0:
+        return updated.date() == now.date()
+    return (now - updated).days < days
+
+def sidebar_filter_active() -> bool:
+    return bool((st.session_state.get("sb_filter_text") or "").strip()) or \
+        (st.session_state.get("sb_filter_period") or "전체") != "전체"
+
+def clear_sidebar_filter():
+    st.session_state.sb_filter_text = ""
+    st.session_state.sb_filter_period = "전체"
+
+def toggle_session_flag(name: str):
+    st.session_state[name] = not st.session_state.get(name, True)
+
 def render_chat_row(chat: dict, scope: str):
     is_current = chat["id"] == st.session_state.current_chat_id
     with st.container(key=f"chatrow_{scope}_{chat['id']}"):
@@ -2898,11 +3029,25 @@ def render_chat_row(chat: dict, scope: str):
 
 def render_sidebar():
     with st.sidebar:
-        st.button(
-            "새 대화", icon=":material/add:", key="sb_new_chat", type="secondary",
-            use_container_width=True, on_click=start_new_chat,
-        )
-        st.write("")
+        # ⑤ 자주 쓰는 동작(새 대화 · 목록 필터)은 사이드바 위에 고정
+        with st.container(key="sb_top"):
+            st.markdown(f"<div class='sb-brand'>{BRAND_ICON_SVG}{html.escape(APP_NAME)}</div>", unsafe_allow_html=True)
+            st.button(
+                "새 대화", icon=":material/add:", key="sb_new_chat",
+                use_container_width=True, on_click=start_new_chat,
+            )
+            st.text_input(
+                "대화 목록 필터", key="sb_filter_text", placeholder="대화 제목으로 거르기",
+                label_visibility="collapsed",
+            )
+            st.pills(
+                "기간", list(SIDEBAR_PERIODS), key="sb_filter_period",
+                selection_mode="single", label_visibility="collapsed",
+            )
+            if sidebar_filter_active():
+                st.button("필터 해제", icon=":material/filter_alt_off:", key="sb_filter_clear",
+                          type="tertiary", on_click=clear_sidebar_filter)
+
         if st.button("대화 검색", icon=":material/search:", key="sb_search", type="tertiary"):
             search_dialog()
         if st.button("메모리", icon=":material/psychology:", key="sb_memory", type="tertiary"):
@@ -2915,82 +3060,115 @@ def render_sidebar():
             passport_dialog()
 
         st.divider()
-        col_label, col_add = st.columns([5, 1], vertical_alignment="center")
-        col_label.markdown("<div class='sb-label'>프로젝트</div>", unsafe_allow_html=True)
-        with col_add:
-            if st.button("", icon=":material/add:", key="sb_new_project", type="tertiary", help="새 프로젝트"):
-                new_project_dialog()
+        # ⑥ 프로젝트 섹션 (접기/펼치기)
+        projects_open = st.session_state.sb_projects_open
+        with st.container(key="sb_proj_head"):
+            col_label, col_add = st.columns([5, 1], vertical_alignment="center")
+            with col_label:
+                st.button(
+                    "프로젝트", key="sb_toggle_projects", type="tertiary",
+                    icon=":material/expand_more:" if projects_open else ":material/chevron_right:",
+                    on_click=toggle_session_flag, args=("sb_projects_open",),
+                )
+            with col_add:
+                if st.button("", icon=":material/add:", key="sb_new_project", type="tertiary", help="새 프로젝트"):
+                    new_project_dialog()
 
-        projects = list_projects()
-        if not projects:
-            st.caption("프로젝트를 만들면 관련 대화를 한곳에 모으고 공통 지침을 적용할 수 있어요.")
-        for project in projects:
-            selected = project["id"] == st.session_state.current_project_id
-            st.button(
-                project["name"],
-                key=f"proj_{project['id']}",
-                icon=":material/folder_open:" if selected else ":material/folder:",
-                type="tertiary",
-                use_container_width=True,
-                on_click=start_new_chat,
-                args=(project["id"],),
-            )
-            if selected:
-                with st.container(key=f"projkids_{project['id']}"):
-                    st.button(
-                        "이 프로젝트에서 새 대화", icon=":material/add:", key=f"proj_new_{project['id']}",
-                        type="primary" if st.session_state.current_chat_id is None else "tertiary",
-                        use_container_width=True, on_click=start_new_chat, args=(project["id"],),
-                    )
-                    for chat in list_chats(project_id=project["id"], limit=30):
-                        render_chat_row(chat, scope="p")
-                    if st.button("프로젝트 설정", icon=":material/settings:", key=f"proj_cfg_{project['id']}",
-                                 type="tertiary", use_container_width=True):
-                        project_settings_dialog(project)
+        if projects_open:
+            projects = list_projects()
+            if not projects:
+                st.caption("프로젝트를 만들면 관련 대화를 한곳에 모으고 공통 지침을 적용할 수 있어요.")
+            for project in projects:
+                selected = project["id"] == st.session_state.current_project_id
+                st.button(
+                    project["name"],
+                    key=f"proj_{project['id']}",
+                    icon=":material/folder_open:" if selected else ":material/folder:",
+                    type="primary" if selected and st.session_state.current_chat_id is None else "tertiary",
+                    use_container_width=True,
+                    on_click=start_new_chat,
+                    args=(project["id"],),
+                )
+                if selected:
+                    with st.container(key=f"projkids_{project['id']}"):
+                        project_chats = [c for c in list_chats(project_id=project["id"], limit=50) if chat_passes_filter(c)]
+                        for chat in project_chats[:30]:
+                            render_chat_row(chat, scope="p")
+                        if not project_chats:
+                            st.caption("조건에 맞는 대화가 없어요." if sidebar_filter_active() else "아직 대화가 없어요.")
+                        if st.button("프로젝트 설정", icon=":material/settings:", key=f"proj_cfg_{project['id']}",
+                                     type="tertiary", use_container_width=True):
+                            project_settings_dialog(project)
 
         st.divider()
-        st.markdown("<div class='sb-label'>최근 대화</div>", unsafe_allow_html=True)
-        recent = list_chats(project_id=None, limit=30)
-        if not recent:
-            st.caption("아직 대화가 없어요.")
-        for chat in recent:
-            render_chat_row(chat, scope="r")
+        # ⑥ 최근 대화 섹션 (접기/펼치기)
+        recent_open = st.session_state.sb_recent_open
+        st.button(
+            "최근 대화", key="sb_toggle_recent", type="tertiary",
+            icon=":material/expand_more:" if recent_open else ":material/chevron_right:",
+            on_click=toggle_session_flag, args=("sb_recent_open",),
+        )
+        if recent_open:
+            recent = [c for c in list_chats(project_id=None, limit=80) if chat_passes_filter(c)][:30]
+            if not recent:
+                st.caption("조건에 맞는 대화가 없어요." if sidebar_filter_active() else "아직 대화가 없어요.")
+            for chat in recent:
+                render_chat_row(chat, scope="r")
 
         st.divider()
         if st.button("관리자 대시보드", icon=":material/monitoring:", key="sb_admin", type="tertiary"):
             admin_dialog()
 
 # ---------------------------------
-# 상단 헤더 (브랜드 + 모델/설정)
+# ⑤ 상단 고정 바 (경로 · 모델 · 답변 길이 · 설정 / 도구 · 작업 모드)
 # ---------------------------------
 def render_header(current_data: dict, current_project):
     with st.container(key="app_header"):
-        col_brand, col_settings = st.columns([3, 1], vertical_alignment="center")
-        with col_brand:
-            st.markdown(f"<div class='app-brand'>{BRAND_ICON_SVG}{html.escape(APP_NAME)}</div>", unsafe_allow_html=True)
-            crumbs = []
-            if current_project:
-                crumbs.append(f":material/folder: {current_project['name']}")
-            if st.session_state.current_chat_id and current_data.get("title"):
-                crumbs.append(current_data["title"])
-            if crumbs:
-                st.caption(" / ".join(c.replace("*", "\\*") for c in crumbs))
+        with st.container(key="header_row"):
+            col_crumb, col_model, col_len, col_cfg = st.columns([4, 2.3, 2.3, 0.7], vertical_alignment="center")
+            with col_crumb:
+                crumb_slot = st.empty()
+                title = current_data.get("title") if st.session_state.current_chat_id else "새 대화"
+                render_crumb(crumb_slot, current_project, title)
+            with col_model:
+                with st.container(key="header_model"):
+                    if st.session_state.model_name not in MODEL_OPTIONS:
+                        st.session_state.model_name = "gpt-4.1-mini"
+                    st.session_state.model_name = st.selectbox(
+                        "모델", MODEL_OPTIONS,
+                        index=MODEL_OPTIONS.index(st.session_state.model_name),
+                        format_func=lambda m: MODEL_SHORT_LABELS.get(m, m),
+                        label_visibility="collapsed",
+                        help="답변에 사용할 모델",
+                    )
+            with col_len:
+                with st.container(key="header_length"):
+                    len_opts = ["짧게", "보통", "자세히"]
+                    if st.session_state.answer_length not in len_opts:
+                        st.session_state.answer_length = "보통"
+                    st.session_state.answer_length = st.segmented_control(
+                        "답변 길이", len_opts, default=st.session_state.answer_length,
+                        label_visibility="collapsed",
+                    ) or st.session_state.answer_length
+            with col_cfg:
+                with st.container(key="header_cfg"):
+                    with st.popover("", icon=":material/settings:", help="설정"):
+                        render_settings_panel(current_data)
 
-        with col_settings:
-            model_label = MODEL_SHORT_LABELS.get(st.session_state.model_name, st.session_state.model_name)
-            with st.popover(model_label, icon=":material/settings:"):
-                render_settings_panel(current_data)
+        with st.container(key="header_tools"):
+            render_tool_bar()
+    return crumb_slot
+
+def render_crumb(slot, project, title: str):
+    parts = []
+    if project:
+        parts.append(f"<span class='crumb-muted'>{html.escape(project['name'])} /</span>")
+    parts.append(f"<span class='crumb-title'>{html.escape(title or '새 대화')}</span>")
+    slot.markdown(" ".join(parts), unsafe_allow_html=True)
 
 def render_settings_panel(current_data: dict):
-    st.markdown("**답변 설정**")
-    if st.session_state.model_name not in MODEL_OPTIONS:
-        st.session_state.model_name = "gpt-4.1-mini"
-    st.session_state.model_name = st.selectbox(
-        "모델", MODEL_OPTIONS,
-        index=MODEL_OPTIONS.index(st.session_state.model_name),
-        format_func=lambda m: MODEL_LABELS.get(m, m),
-    )
-
+    st.markdown("**모델 상세**")
+    st.caption(MODEL_LABELS.get(st.session_state.model_name, st.session_state.model_name))
     if supports_reasoning_effort(st.session_state.model_name):
         effort_opts = reasoning_effort_options(st.session_state.model_name)
         if st.session_state.reasoning_effort not in effort_opts:
@@ -3001,13 +3179,6 @@ def render_settings_panel(current_data: dict):
             value=st.session_state.reasoning_effort,
             format_func=lambda v: REASONING_EFFORT_LABELS.get(v, v),
         )
-
-    len_opts = ["짧게", "보통", "자세히"]
-    if st.session_state.answer_length not in len_opts:
-        st.session_state.answer_length = "보통"
-    st.session_state.answer_length = st.segmented_control(
-        "답변 길이", len_opts, default=st.session_state.answer_length,
-    ) or st.session_state.answer_length
 
     st.markdown("**검색 설정**")
     st.session_state.auto_search_only = st.toggle(
@@ -3206,34 +3377,33 @@ def render_chat_input(placeholder: str) -> tuple:
     return text, unique_files
 
 def render_tool_bar():
-    """입력창 주변 도구: 웹 검색 / 깊게 생각 / 문서 참고 + 작업 모드 + 첨부 상태."""
-    with st.container(key="tool_bar"):
-        col_tools, col_mode = st.columns([3, 2], vertical_alignment="center")
-        with col_tools:
-            st.pills(
-                "도구",
-                options=list(TOOL_OPTIONS),
-                format_func=lambda k: TOOL_OPTIONS[k],
-                selection_mode="multi",
-                key="tool_pills",
-                on_change=sync_tool_state,
-                label_visibility="collapsed",
+    """상단 바 2행: 도구(웹 검색 / 깊게 생각 / 문서 참고) · 작업 모드 · 첨부 상태. 선택 상태는 채운 칩."""
+    col_tools, col_mode = st.columns([5, 3], vertical_alignment="center")
+    with col_tools:
+        st.pills(
+            "도구",
+            options=list(TOOL_OPTIONS),
+            format_func=lambda k: TOOL_OPTIONS[k],
+            selection_mode="multi",
+            key="tool_pills",
+            on_change=sync_tool_state,
+            label_visibility="collapsed",
+        )
+    with col_mode:
+        mode = QUICK_ACTIONS.get(st.session_state.quick_mode or "")
+        if mode:
+            st.button(
+                f"{mode['label']} 모드", icon=":material/close:", key="tb_clear_mode",
+                on_click=clear_quick_mode, help="작업 모드 해제",
             )
-        with col_mode:
-            mode = QUICK_ACTIONS.get(st.session_state.quick_mode or "")
-            if mode:
-                st.button(
-                    f"{mode['label']} 모드", icon=":material/close:", key="tb_clear_mode",
-                    type="tertiary", on_click=clear_quick_mode, help="작업 모드 해제",
-                )
-        files = st.session_state.uploaded_files_cache
-        if files:
-            col_files, col_clear = st.columns([5, 1], vertical_alignment="center")
-            names = ", ".join(getattr(f, "name", "파일") for f in files)
-            col_files.caption(f"📎 이 대화에서 참고 중인 첨부 {len(files)}개: {names}")
-            col_clear.button("비우기", key="tb_clear_files", type="tertiary", on_click=clear_attachments)
+    files = st.session_state.uploaded_files_cache
+    if files:
+        col_files, col_clear = st.columns([5, 1], vertical_alignment="center")
+        names = ", ".join(getattr(f, "name", "파일") for f in files)
+        col_files.caption(f":material/attach_file: 참고 중인 첨부 {len(files)}개: {names}")
+        col_clear.button("비우기", key="tb_clear_files", type="tertiary", on_click=clear_attachments)
     if st.session_state.deep_think and not supports_reasoning_effort(st.session_state.model_name):
-        st.caption(f"🧠 깊게 생각: 현재 모델 대신 {MODEL_SHORT_LABELS[DEEP_THINK_FALLBACK_MODEL]}(추론 강도 high)로 답합니다.")
+        st.caption(f"깊게 생각: {MODEL_SHORT_LABELS[DEEP_THINK_FALLBACK_MODEL]}(추론 강도 high)로 답합니다.")
 
 def render_quick_actions():
     with st.container(key="quick_actions"):
@@ -3251,6 +3421,43 @@ def render_quick_actions():
                     on_click=set_quick_mode,
                     args=(key,),
                 )
+
+DETAILS_MARKER = "<!--details-->"
+AUTO_COLLAPSE_CHARS = 700
+
+def split_answer(text: str) -> tuple:
+    """모델이 넣은 <!--details--> 기준으로 (요약, 세부) 분리."""
+    if DETAILS_MARKER in text:
+        head, tail = text.split(DETAILS_MARKER, 1)
+        return head.strip(), tail.strip()
+    return text, ""
+
+def auto_split_long(text: str, limit: int = AUTO_COLLAPSE_CHARS) -> tuple:
+    """긴 답변을 문단 단위로 앞부분/나머지로 나눈다. 코드블록·표 중간은 자르지 않는다."""
+    if len(text) <= limit * 1.6:
+        return text, ""
+    paragraphs = text.split("\n\n")
+    head, size, in_fence = [], 0, False
+    for i, para in enumerate(paragraphs):
+        if para.count("```") % 2:
+            in_fence = not in_fence
+        head.append(para)
+        size += len(para)
+        if size >= limit and not in_fence and i < len(paragraphs) - 1:
+            return "\n\n".join(head), "\n\n".join(paragraphs[i + 1:])
+    return text, ""
+
+def render_assistant_body(text: str, collapse_long: bool = False):
+    """요약은 바로 보이고, 세부 내용은 접어서 보여준다."""
+    head, tail = split_answer(text)
+    label = "세부 내용 보기"
+    if not tail and collapse_long:
+        head, tail = auto_split_long(text)
+        label = "나머지 내용 보기"
+    st.markdown(head)
+    if tail:
+        with st.expander(label, expanded=False, icon=":material/unfold_more:"):
+            st.markdown(tail)
 
 def input_placeholder() -> str:
     mode = QUICK_ACTIONS.get(st.session_state.quick_mode or "")
@@ -3273,7 +3480,7 @@ current_agent_role = current_data.get("agent_role", "").strip()
 pending_submission = st.session_state.get("pending_submission")
 is_empty_chat = not pending_submission and not any(m.get("role") == "user" for m in messages)
 
-render_header(current_data, current_project)
+header_crumb_slot = render_header(current_data, current_project)
 
 if current_agent_role:
     st.caption(f"🧠 이 대화의 역할: {current_agent_role}")
@@ -3294,15 +3501,19 @@ if is_empty_chat:
         render_quick_actions()
         st.write("")
         user_input, new_files = render_chat_input(input_placeholder())
-        render_tool_bar()
         st.markdown("<div class='input-hint'>Ctrl+V 이미지 첨부 · Enter 전송</div>", unsafe_allow_html=True)
 else:
     # ---------------------------------
     # 이전 대화 출력
     # ---------------------------------
+    last_assistant_idx = max((i for i, m in enumerate(messages) if m.get("role") == "assistant"), default=-1)
     for msg_idx, msg in enumerate(messages):
         with st.chat_message(msg["role"], avatar=get_chat_avatar(msg["role"])):
-            st.write(msg["content"])
+            if msg["role"] == "assistant":
+                # 마지막 답변은 그대로, 이전의 긴 답변은 앞부분만 보이고 나머지는 접힘
+                render_assistant_body(str(msg["content"]), collapse_long=msg_idx != last_assistant_idx)
+            else:
+                st.write(msg["content"])
             if msg.get("preview_html"):
                 st.button(
                     "🖥 이 시안 다시 보기",
@@ -3326,7 +3537,6 @@ else:
 
     # 하단 고정 영역: 도구 막대 + 입력창
     with (getattr(st, "bottom", None) or st._bottom):  # st.bottom: Streamlit 최신 / _bottom: 구버전
-        render_tool_bar()
         stop_button_slot = st.empty()
         if pending_submission:
             stop_button_slot.button("응답 멈춤", icon=":material/stop_circle:", key="stop_generation_btn",
@@ -3372,6 +3582,7 @@ if has_chat_submission:
         new_title = make_title_from_messages(messages)
         current_data["title"] = new_title
         update_chat_title(chat_id, new_title)
+        render_crumb(header_crumb_slot, current_project, new_title)
 
     append_message(chat_id, "user", submitted_text)
 
@@ -3656,7 +3867,7 @@ RAG 문서 관련 내용 (가장 유사한 청크):
                         if event.type == "response.output_text.delta":
                             full_text += event.delta
                             live_text = strip_code_blocks_for_display(full_text) if preview_mode else full_text
-                            placeholder.markdown(live_text + "▌")
+                            placeholder.markdown(live_text.replace(DETAILS_MARKER, "") + "▌")
                         elif event.type == "response.completed":
                             try:
                                 usage_input_tokens = event.response.usage.input_tokens or 0
@@ -3672,6 +3883,11 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 
             if preview_mode and not reused_preview_html:
                 placeholder.markdown(strip_code_blocks_for_display(full_text))
+            elif not reused_preview_html:
+                # 완료 후: 요약은 보이고 세부 내용은 접기
+                placeholder.empty()
+                with placeholder.container():
+                    render_assistant_body(full_text)
 
         except Exception as e:
             full_text = f"오류가 발생했습니다: {e}"
@@ -3697,13 +3913,23 @@ RAG 문서 관련 내용 (가장 유사한 청크):
         messages.append({"role": "assistant", "content": saved_content, **message_extra})
         append_message(chat_id, "assistant", saved_content, extra=message_extra)
 
-        if usage_input_tokens or usage_output_tokens:
-            st.markdown(
-                f"<div style='font-size:0.8rem;color:#8a7560;margin-top:4px'>"
-                f"{calc_usage_display(active_model, usage_input_tokens, usage_output_tokens, usage_reasoning_tokens)}"
-                f"</div>",
-                unsafe_allow_html=True
-            )
+        has_usage = bool(usage_input_tokens or usage_output_tokens)
+        if has_usage or do_search:
+            info_label = "답변 정보 · 검색 요약" if do_search else "답변 정보 (토큰 · 비용)"
+            with st.expander(info_label, expanded=False, icon=":material/info:"):
+                if has_usage:
+                    st.markdown(
+                        "<div class='usage-line'>"
+                        f"모델 {html.escape(MODEL_SHORT_LABELS.get(active_model, active_model))} · "
+                        f"{calc_usage_display(active_model, usage_input_tokens, usage_output_tokens, usage_reasoning_tokens)}"
+                        "</div>",
+                        unsafe_allow_html=True
+                    )
+                if do_search:
+                    st.markdown(
+                        format_search_summary(search_plan, naver_results_map, openai_web_sources),
+                        unsafe_allow_html=True
+                    )
 
         if rag_chunks_used:
             with st.expander(f"📚 RAG 참조 청크 {len(rag_chunks_used)}개", expanded=False):
@@ -3713,12 +3939,6 @@ RAG 문서 관련 내용 (가장 유사한 청크):
 
         if generated_images:
             render_generated_images(generated_images)
-
-        if do_search:
-            st.markdown(
-                format_search_summary(search_plan, naver_results_map, openai_web_sources),
-                unsafe_allow_html=True
-            )
 
         if naver_results_map["local"]:
             with st.expander("네이버 장소 검색 결과 보기", expanded=False):

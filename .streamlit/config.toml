@@ -1,6 +1,21 @@
 [theme]
 base = "light"
-primaryColor = "#1f1f1f"
+# ③ 주요 버튼·선택 상태 강조색
+primaryColor = "#2b59c3"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f5f5"
-textColor = "#1f1f1f"
+secondaryBackgroundColor = "#f5f5f7"
+textColor = "#18181b"
+linkColor = "#2b59c3"
+# ④ 구분선
+borderColor = "#e3e3e6"
+showWidgetBorder = true
+# ①② 기본 글자 16px → 13px(약 9.75pt). rem 기반 여백도 함께 약 19% 줄어든다
+baseFontSize = 13
+baseRadius = "8px"
+headingFontSizes = ["1.6rem", "1.35rem", "1.15rem", "1rem", "0.95rem", "0.9rem"]
+codeFontSize = "0.85rem"
+dataframeHeaderBackgroundColor = "#f4f4f6"
+
+[theme.sidebar]
+backgroundColor = "#f7f7f8"
+secondaryBackgroundColor = "#ffffff"
